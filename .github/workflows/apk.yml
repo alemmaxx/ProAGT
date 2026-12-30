@@ -61,6 +61,10 @@ jobs:
           grep -q 'android:allowBackup="false"' $MF
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />\n    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n</manifest>#' $MF
           sed -i -E 's/minSdkVersion = [0-9]+/minSdkVersion = 24/' android/variables.gradle
+          cat >> android/app/build.gradle <<'EOF'
+
+          dependencies { implementation 'androidx.biometric:biometric:1.1.0' }
+          EOF
           grep -q 'cache-path' android/app/src/main/res/xml/file_paths.xml
           cat $MF
 
@@ -75,7 +79,7 @@ jobs:
             cp $RES/mipmap-$d/ic_launcher.png $RES/mipmap-$d/ic_launcher_round.png
           done
           # skrin mula: warna app sahaja
-          find $RES -name 'splash.png' | while read f; do convert "$f" -fill '#ff6a26' -colorize 100 "$f"; done
+          find $RES -name 'splash.png' | while read f; do convert "$f" -fill '#12414d' -colorize 100 "$f"; done
 
       - name: Kunci tandatangan (dari GitHub Secrets sahaja)
         env:

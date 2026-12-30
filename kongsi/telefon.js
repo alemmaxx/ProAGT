@@ -12,11 +12,12 @@ window.Telefon=(()=>{
     for(let i=0;i===0||i<blob.size;i+=K){const data=await b64(blob.slice(i,i+K));if(i===0)await F.writeFile({path,data,directory:'CACHE',recursive:true});else await F.appendFile({path,data,directory:'CACHE'})}
     const{uri}=await F.getUri({path,directory:'CACHE'});plug('Share').share({files:[uri],dialogTitle:'Kongsi'}).catch(()=>{});
   }
-  async function kamera(){const r=await plug('Galeri').kamera();if(!r||!r.data)return null;const b=atob(r.data),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],{type:r.jenis})}
+  async function kamera(){let r;T.sibuk=true;try{r=await plug('Galeri').kamera()}finally{setTimeout(()=>T.sibuk=false,1500)}if(!r||!r.data)return null;const b=atob(r.data),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],{type:r.jenis})}
   function mula({balik,lapang,sebelum}){
-    if(asli){try{const B=plug('StatusBar');B.setBackgroundColor({color:'#ff6a26'});B.setStyle({style:'LIGHT'})}catch(e){}
-      const X=plug('App');X.addListener('backButton',()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d)return d.close();if(!balik())X.minimizeApp()})}
+    if(asli){try{const B=plug('StatusBar');B.setBackgroundColor({color:'#12414d'});B.setStyle({style:'DARK'})}catch(e){}
+      const X=plug('App');X.addListener('backButton',()=>{if(window.Kunci&&Kunci.terkunci())return X.minimizeApp();const d=[...document.querySelectorAll('dialog[open]')].pop();if(d)return d.close();if(!balik())X.minimizeApp()})}
     return Kemaskini({tag:'app',fail:'ProAGT.apk',ver:VER,lapang,sebelum});
   }
-  return{asli,kongsi,kamera,mula,versi:'ProAGT '+(VER?'1.0.'+VER:'ujian')};
+  const T={sibuk:false,plug,asli,kongsi,kamera,mula,versi:'ProAGT '+(VER?'1.0.'+VER:'ujian')};
+  return T;
 })();

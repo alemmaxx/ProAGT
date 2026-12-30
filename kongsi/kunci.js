@@ -1,0 +1,43 @@
+/* Kunci app: kata laluan dan cap jari / muka. Kata laluan tidak disimpan, hanya cap semakannya (PBKDF2).
+   Kunci({baca, tulis, buka}): baca() pulangkan rekod atau null, tulis(rekod) simpan, buka() dipanggil sekali selepas dibuka. */
+window.Kunci=(()=>{
+  const REHAT=60e3,B=Telefon.asli?Telefon.plug('CapJari'):null;
+  let R=null,O=null,D=null,sudah=false,tidur=0,bio=false,tanya=false;
+  const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  async function cap(pass,garam,n){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveBits']);
+    return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(garam),iterations:n},k,256))}
+  async function baru(pass){const garam=hex(crypto.getRandomValues(new Uint8Array(16))),n=200000;R={garam,n,h:await cap(pass,garam,n),bio:R?R.bio:bio,salah:0,tunggu:0};await O.tulis(R)}
+  // pulangkan '' jika betul, atau ayat untuk dipapar
+  async function semak(pass){
+    const t=R.tunggu-Date.now();if(t>0&&t<=9e5)return`Cuba lagi dalam ${Math.ceil(t/1000)} saat`;
+    if(await cap(pass,R.garam,R.n)===R.h){R.salah=0;R.tunggu=0;await O.tulis(R);return''}
+    R.salah++;if(R.salah>=5)R.tunggu=Date.now()+Math.min(9e5,3e4*2**(R.salah-5));await O.tulis(R);
+    return R.salah>=5?`Salah. Cuba lagi dalam ${Math.ceil((R.tunggu-Date.now())/1000)} saat`:'Kata laluan salah'}
+  const sah=async()=>{if(!B||tanya)return false;tanya=true;try{return (await B.sah()).ok}catch(e){return false}finally{tanya=false}};
+  function skrin(isi,tajuk){if(D)D.remove();D=document.createElement('dialog');D.id='kunci';D.setAttribute('aria-label',tajuk);D.innerHTML=`<div class="kp"><h1>ProAGT</h1><p>${tajuk}</p>${isi}<p class="ks" role="alert"></p></div>`;
+    D.addEventListener('cancel',e=>e.preventDefault());document.body.append(D);D.showModal();return D}
+  const medan=(id,n,ac)=>`<label>${n}<input id="${id}" type="password" autocomplete="${ac}" autocapitalize="off"></label>`;
+  const kata=s=>{if(D)D.querySelector('.ks').textContent=s};
+  function lepas(){if(D){D.close();D.remove();D=null}if(!sudah){sudah=true;O.buka()}}
+  const lihat='<label class="chk"><input type="checkbox" class="lihat">Tunjuk kata laluan</label>';
+  const pasangLihat=d=>d.querySelector('.lihat').onchange=e=>d.querySelectorAll('input:not([type=checkbox])').forEach(i=>i.type=e.target.checked?'text':'password');
+  // batal: hanya bila tukar kata laluan
+  function cipta(batal){const d=skrin(`<form>${medan('k1','Kata laluan baru','new-password')}${medan('k2','Taip sekali lagi','new-password')}${lihat}${bio&&!R?'<label class="chk"><input type="checkbox" id="kb" checked>Guna cap jari / muka</label>':''}<button class="main">Simpan</button>${batal?'<button type="button" class="kx">Batal</button>':''}</form>`,batal?'Tukar kata laluan':'Buat kata laluan');
+    pasangLihat(d);if(batal)d.querySelector('.kx').onclick=lepas;
+    d.querySelector('form').onsubmit=async e=>{e.preventDefault();const a=d.querySelector('#k1').value,b=d.querySelector('#k2').value;if(a.length<6)return kata('Sekurang-kurangnya 6 huruf atau nombor');if(a!==b)return kata('Kata laluan tak sama');
+      const g=d.querySelector('#kb');if(g)bio=g.checked;const s=d.querySelector('.main');s.disabled=true;try{await baru(a);lepas()}catch(x){s.disabled=false;kata('Tak dapat disimpan')}}}
+  function kunci(){if(!R||(D&&D.open&&D.dataset.kunci))return;
+    const d=skrin(`<form>${medan('k0','Kata laluan','current-password')}${lihat}<button class="main">Buka</button>${bio&&R.bio?'<button type="button" class="kj">Cap jari / muka</button>':''}</form>`,'App dikunci');d.dataset.kunci=1;pasangLihat(d);
+    d.querySelector('form').onsubmit=async e=>{e.preventDefault();const s=d.querySelector('.main'),i=d.querySelector('#k0');s.disabled=true;const m=await semak(i.value);s.disabled=false;if(!m)return lepas();i.value='';kata(m)};
+    const j=d.querySelector('.kj');if(j){const f=async()=>{if(await sah()&&D===d){R.salah=0;R.tunggu=0;O.tulis(R);lepas()}};j.onclick=f;f()}}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)tidur=Date.now();else{const t=Date.now()-tidur;if(sudah&&tidur&&!Telefon.sibuk&&!tanya&&(t>REHAT||t<0))kunci()}});
+  return{
+    async mula(o){O=o;R=await o.baca();if(B)try{bio=(await B.ada()).ok}catch(e){}R?kunci():cipta(false)},
+    kunci,terkunci:()=>!!(D&&D.open),
+    // tukar kata laluan: sahkan dulu dengan kata laluan lama atau cap jari
+    async tukar(){if(bio&&R.bio&&await sah())return cipta(true);const d=skrin(`<form>${medan('k0','Kata laluan lama','current-password')}${lihat}<button class="main">Teruskan</button><button type="button" class="kx">Batal</button></form>`,'Tukar kata laluan');pasangLihat(d);
+      d.querySelector('.kx').onclick=lepas;d.querySelector('form').onsubmit=async e=>{e.preventDefault();const i=d.querySelector('#k0'),m=await semak(i.value);if(!m)return cipta(true);i.value='';kata(m)}},
+    adaBio:()=>bio,guna:()=>!!(R&&R.bio),
+    async tetapBio(on){if(on&&!await sah())return false;R.bio=on;await O.tulis(R);return true}
+  };
+})();
