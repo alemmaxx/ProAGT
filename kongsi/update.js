@@ -29,13 +29,13 @@ window.Kemaskini=o=>{
   async function semak(manual,mesej){
     const say=m=>mesej?mesej(_(m)):kotak(m,'',[['OK',tutup,1]]);
     if(!o.ver||!P){if(manual)say('Versi ujian');return}
-    if(jalan||(!manual&&(Date.now()-last<18e5||Date.now()<get(K)||!lapang())))return;
+    if(jalan||(!manual&&(Date.now()-last<3e5||Date.now()<get(K)||!lapang())))return;
     try{const v=await terkini();last=Date.now();gagal=0;
       if(v<=o.ver){set(T,0);if(manual)say('App dah versi terkini');return}
       if(!manual&&!lapang()){last=0;return}
       if(Date.now()-get(T)<9e5&&(await P.boleh()).ok)return pasang(v); // baru balik dari tetapan
       kotak('Versi baru dah ada',`1.0.${o.ver} → 1.0.${v}. ${_('Data tak hilang.')}`,[['Nanti',nanti],['Update sekarang',()=>pasang(v),1]]);
-    }catch(e){last=Date.now()-18e5+(++gagal<9?14e3:3e5);if(manual)say('Semak internet.')}
+    }catch(e){last=Date.now()-3e5+(++gagal<9?14e3:3e5);if(manual)say('Semak internet.')}
   }
   if(P){setTimeout(semak,2500);setInterval(()=>semak(),15e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(semak,1500)})}
   return semak;

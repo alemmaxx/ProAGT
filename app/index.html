@@ -342,8 +342,8 @@ function contoh(){const j=newJob();Object.assign(j,{sample:true,no:'AGT-CONTOH-0
   j.sign.agt.nama='Nama AGT';j.sign.client={nama:'Nama Client',jaw:'Syarikat Contoh'};j.sign.witness={nama:'Nama Witness',jaw:'Penyelia tapak'};S.jobs=[j];put('job:'+j.id,j)}
 async function start(){try{db=await open();const ks=await tx('readonly',s=>s.getAllKeys(IDBKeyRange.lowerBound('c'))),vs=await tx('readonly',s=>s.getAll(IDBKeyRange.lowerBound('c')));ks.forEach((k,i)=>{if(k==='me')Object.assign(S.me,vs[i]);else if(k.startsWith('job:'))S.jobs.push(kemas(vs[i]));else if(k.startsWith('ph:'))P[k.slice(3)]=vs[i]});S.jobs.sort((a,b)=>b.id<a.id?-1:1);if(!ks.length){contoh();put('me',S.me)}}catch{$('#warn').hidden=false;if(!S.jobs.length)contoh()}
   if(!db)return draw();
-  await Kunci.mula({baca:async()=>await tx('readonly',s=>s.get('lock'))||null,tulis:r=>tx('readwrite',s=>s.put(r,'lock')),buka:draw})}
+  await Kunci.mula({baca:async()=>await tx('readonly',s=>s.get('lock'))||null,tulis:r=>tx('readwrite',s=>s.put(r,'lock')),buka:()=>{draw();setTimeout(()=>semak(),500)}})}
 const balik=()=>{if(V.v==='home')return false;if(V.v==='me'&&V.id)go({v:'job'});else go({v:'home',id:null});return true};
-const semak=Telefon.mula({balik,lapang:()=>V.v==='home'&&!document.querySelector('dialog[open]'),sebelum:flush});
+const semak=Telefon.mula({balik,lapang:()=>!document.querySelector('dialog[open]')&&!(V.v==='job'&&V.tab==='sign')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''),sebelum:flush});
 navigator.storage?.persist?.().catch(()=>{});start();
 }</script></body></html>
