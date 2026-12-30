@@ -56,13 +56,13 @@ window.Galeri=(()=>{
         for(const i of r){const b=el('button');b.dataset.k=i;b.setAttribute('aria-label','Gambar');g.append(b);io.observe(b)}
         if(!habis){const s=el('span');s.dataset.lagi=1;g.append(s);io.observe(s)}else if(!L.length)isi.append(el('div','p',_('Tiada gambar di sini.')));nombor()}
       function grid(id,nama){mode='g';kini=id;nt.textContent=nama;ke++;muat=false;L=[];habis=false;isi.replaceChildren();isi.scrollTop=0;
-        if(izin==='sebahagian'){const m=el('div','m',_('Hanya gambar yang dibenarkan dipapar.')),b=el('button','',_('Tambah'));b.onclick=async()=>{izin=(await P.minta()).izin;A=null;grid('',_('Terkini'))};m.append(b);isi.append(m)}
+        if(izin==='sebahagian'){const m=el('div','m',_('Sebahagian gambar sahaja')),b=el('button','',_('Tambah'));b.onclick=async()=>{izin=(await P.minta()).izin;A=null;grid('',_('Terkini'))};m.append(b);isi.append(m)}
         const g=el('div','g');if(!id){const k=el('button','k');k.innerHTML=ik('k',34);k.append(_('Kamera'));k.onclick=ambil;g.append(k)}isi.append(g);lagi()}
       async function album(){mode='a';ke++;isi.replaceChildren();isi.scrollTop=0;nt.textContent=_('Pilih album');if(!A)try{A=await P.album()}catch(e){A={n:0,album:[]}}if(mode!=='a')return;
         const a=el('div','a'),pangkat=o=>{const s=String(o.nama).toLowerCase();const i=['camera','whatsapp images','screenshots','download','downloads'].indexOf(s);return i<0?9:i};
         for(const o of[{id:'',nama:_('Terkini'),n:A.n,kulit:A.kulit},...[...A.album].sort((p,q)=>pangkat(p)-pangkat(q))]){const b=el('button'),i=el('i'),s=el('span');i.dataset.k=o.kulit;s.append(el('b','',nm(o.nama)),el('small','',num(o.n)+' '+_('gambar')));b.append(i,s);b.onclick=()=>grid(o.id,nm(o.nama));a.append(b);if(o.kulit)io.observe(i)}
         isi.replaceChildren(a)}
-      function tanya(tolak){mode='p';const p=el('div','p',tolak?_('Izin gambar belum diberi. Buka tetapan, pilih Izin, kemudian benarkan Foto.'):_('Benarkan app buka gambar dalam telefon.')),b=el('button','',tolak?_('Buka tetapan'):_('Benarkan'));p.append(el('br'),b);b.onclick=async()=>{if(tolak){P.tetapan();return}mula(true)};isi.replaceChildren(p)}
+      function tanya(tolak){mode='p';const p=el('div','p',tolak?_('Buka tetapan > Izin > Foto'):_('Benarkan akses gambar')),b=el('button','',tolak?_('Buka tetapan'):_('Benarkan'));p.append(el('br'),b);b.onclick=async()=>{if(tolak){P.tetapan();return}mula(true)};isi.replaceChildren(p)}
       async function mula(minta){try{izin=(await P.izin()).izin;if(izin==='tiada'&&minta)izin=(await P.minta()).izin}catch(e){izin='tiada'}if(izin==='tiada')tanya(true);else grid('',_('Terkini'))}
       document.addEventListener('visibilitychange',function f(){if(!d.isConnected){document.removeEventListener('visibilitychange',f);return}if(!document.hidden&&mode==='p')P.izin().then(r=>{if(r.izin!=='tiada'){izin=r.izin;grid('',_('Terkini'))}})});
       x.onclick=()=>d.close();kam.onclick=ambil;n.onclick=()=>{if(mode==='g')album();else if(mode==='a')grid('',_('Terkini'))};

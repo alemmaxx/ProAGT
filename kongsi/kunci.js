@@ -24,7 +24,7 @@ window.Kunci=(()=>{
   // batal: hanya bila tukar kata laluan
   function cipta(batal){const d=skrin(`<form>${medan('k1','Kata laluan baru','new-password')}${medan('k2','Taip sekali lagi','new-password')}${lihat()}${bio&&!R?`<label class="chk"><input type="checkbox" id="kb" checked>${_('Guna cap jari / muka')}</label>`:''}<button class="main">${_('Simpan')}</button>${batal?`<button type="button" class="kx">${_('Batal')}</button>`:''}</form>`,batal?'Tukar kata laluan':'Buat kata laluan');
     ulang(d,()=>cipta(batal));pasangLihat(d);if(batal)d.querySelector('.kx').onclick=lepas;
-    d.querySelector('form').onsubmit=async e=>{e.preventDefault();const a=d.querySelector('#k1').value,b=d.querySelector('#k2').value;if(a.length<6)return kata(_('Sekurang-kurangnya 6 huruf atau nombor'));if(a!==b)return kata(_('Kata laluan tak sama'));
+    d.querySelector('form').onsubmit=async e=>{e.preventDefault();const a=d.querySelector('#k1').value,b=d.querySelector('#k2').value;if(a.length<6)return kata(_('Minimum 6 huruf/nombor'));if(a!==b)return kata(_('Kata laluan tak sama'));
       const g=d.querySelector('#kb');if(g)bio=g.checked;const s=d.querySelector('.main');s.disabled=true;try{await baru(a);lepas()}catch(x){s.disabled=false;kata(_('Tak dapat disimpan'))}}}
   const ulang=(d,f)=>d.querySelector('.bhs').onclick=()=>{Bahasa.tukar();f()};
   function kunci(diam){if(!R||(D&&D.open&&D.dataset.kunci))return;

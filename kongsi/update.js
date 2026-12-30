@@ -14,12 +14,12 @@ window.Kemaskini=o=>{
     if(jalan)return;const url=`https://github.com/${REPO}/releases/download/${o.tag}-v1.0.${v}/${o.fail}`;
     try{o.sebelum&&o.sebelum()}catch(e){}
     let ok=true;try{ok=(await P.boleh()).ok}catch(e){}
-    if(!ok){set(T,Date.now());kotak('Benarkan update','Hidupkan "Benarkan dari sumber ini", kemudian tekan balik.',[['Nanti',nanti],['Buka tetapan',()=>P.tetapan(),1]]);
+    if(!ok){set(T,Date.now());kotak('Benarkan update','Hidupkan "Benarkan", kemudian balik.',[['Nanti',nanti],['Buka tetapan',()=>P.tetapan(),1]]);
       const f=async()=>{if(document.hidden)return;if((await P.boleh()).ok){document.removeEventListener('visibilitychange',f);if(D)pasang(v)}};document.addEventListener('visibilitychange',f);return}
     set(T,0);jalan=true;let h=null;kotak('Sedang muat turun','0%',null,true);
     try{h=await P.addListener('muat',e=>{if(!D||!jalan)return;const i=D.querySelector('.upb i'),p=D.querySelector('p');if(i)i.style.width=e.p+'%';if(p)p.textContent=e.p+'%'});await P.install({url});
-      kotak('Tekan Update','Tekan Update bila telefon tanya. Data tak hilang.',[['Tutup',tutup],['Buka semula',()=>pasang(v),1]])}
-    catch(e){kotak('Muat turun terputus','Semak internet. Muat turun akan disambung.',[['Nanti',nanti],['Cuba lagi',()=>pasang(v),1]])}
+      kotak('Tekan Update','Data tak hilang.',[['Tutup',tutup],['Buka semula',()=>pasang(v),1]])}
+    catch(e){kotak('Muat turun terputus','Semak internet.',[['Nanti',nanti],['Cuba lagi',()=>pasang(v),1]])}
     finally{jalan=false;try{h&&h.remove()}catch(e){}}
   }
   async function terkini(){
@@ -28,14 +28,14 @@ window.Kemaskini=o=>{
   const lapang=()=>!D&&!document.hidden&&(!o.lapang||o.lapang());
   async function semak(manual,mesej){
     const say=m=>mesej?mesej(_(m)):kotak(m,'',[['OK',tutup,1]]);
-    if(!o.ver||!P){if(manual)say('Versi ujian, tiada auto update');return}
+    if(!o.ver||!P){if(manual)say('Versi ujian');return}
     if(jalan||(!manual&&(Date.now()-last<18e5||Date.now()<get(K)||!lapang())))return;
     try{const v=await terkini();last=Date.now();gagal=0;
       if(v<=o.ver){set(T,0);if(manual)say('App dah versi terkini');return}
       if(!manual&&!lapang()){last=0;return}
       if(Date.now()-get(T)<9e5&&(await P.boleh()).ok)return pasang(v); // baru balik dari tetapan
       kotak('Versi baru dah ada',`1.0.${o.ver} → 1.0.${v}. ${_('Data tak hilang.')}`,[['Nanti',nanti],['Update sekarang',()=>pasang(v),1]]);
-    }catch(e){last=Date.now()-18e5+(++gagal<9?14e3:3e5);if(manual)say('Tak dapat semak. Pastikan ada internet')}
+    }catch(e){last=Date.now()-18e5+(++gagal<9?14e3:3e5);if(manual)say('Semak internet.')}
   }
   if(P){setTimeout(semak,2500);setInterval(()=>semak(),15e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(semak,1500)})}
   return semak;
