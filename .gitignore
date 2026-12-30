@@ -2,5 +2,5 @@
 *.jks
 node_modules/
 SIGNING_*.txt
-www/
-android/
+/www/
+/android/
