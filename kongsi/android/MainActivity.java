@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(UpdaterPlugin.class);
         registerPlugin(GaleriPlugin.class);
         registerPlugin(CapJariPlugin.class);
+        registerPlugin(BukaFailPlugin.class);
         super.onCreate(savedInstanceState);
         // isi app tidak dipapar dalam senarai app terkini
         if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false);

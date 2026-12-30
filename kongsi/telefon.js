@@ -6,18 +6,22 @@ window.Telefon=(()=>{
   const plug=n=>asli?(Cap.Plugins&&Cap.Plugins[n])||Cap.registerPlugin(n):null;
   const b64=b=>new Promise((r,x)=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]||'');f.onerror=x;f.readAsDataURL(b)});
   // fail sementara sahaja, kemudian buka senarai kongsi telefon (WhatsApp dan lain-lain)
-  async function kongsi(nama,blob){
+  async function sementara(nama,blob){
     const F=plug('Filesystem'),K=1572864,path='kongsi/'+nama;
     try{await F.rmdir({path:'kongsi',directory:'CACHE',recursive:true})}catch(e){}
     for(let i=0;i===0||i<blob.size;i+=K){const data=await b64(blob.slice(i,i+K));if(i===0)await F.writeFile({path,data,directory:'CACHE',recursive:true});else await F.appendFile({path,data,directory:'CACHE'})}
-    const{uri}=await F.getUri({path,directory:'CACHE'});plug('Share').share({files:[uri],dialogTitle:_('Kongsi')}).catch(()=>{});
+    return (await F.getUri({path,directory:'CACHE'})).uri;
   }
+  async function kongsi(nama,blob){const uri=await sementara(nama,blob);plug('Share').share({files:[uri],dialogTitle:_('Kongsi')}).catch(()=>{})}
+  const teks=text=>plug('Share').share({text,dialogTitle:_('Kongsi')}).catch(()=>{});
+  // buka PDF; kalau tiada app PDF, buka senarai kongsi
+  async function bukaPdf(nama,blob){const uri=await sementara(nama,blob);try{await plug('BukaFail').pdf({nama})}catch(e){plug('Share').share({files:[uri],dialogTitle:_('Kongsi')}).catch(()=>{})}}
   async function kamera(){let r;T.sibuk=true;try{r=await plug('Galeri').kamera()}finally{setTimeout(()=>T.sibuk=false,1500)}if(!r||!r.data)return null;const b=atob(r.data),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],{type:r.jenis})}
   function mula({balik,lapang,sebelum}){
     if(asli){try{const B=plug('StatusBar');B.setBackgroundColor({color:'#12414d'});B.setStyle({style:'DARK'})}catch(e){}
       const X=plug('App');X.addListener('backButton',()=>{if(window.Kunci&&Kunci.terkunci())return X.minimizeApp();const d=[...document.querySelectorAll('dialog[open]')].pop();if(d)return d.close();if(!balik())X.minimizeApp()})}
     return Kemaskini({tag:'app',fail:'ProAGT.apk',ver:VER,lapang,sebelum});
   }
-  const T={sibuk:false,plug,asli,kongsi,kamera,mula,get versi(){return 'ProAGT '+(VER?'1.0.'+VER:_('ujian'))}};
+  const T={sibuk:false,plug,asli,kongsi,teks,bukaPdf,kamera,mula,get versi(){return 'ProAGT '+(VER?'1.0.'+VER:_('ujian'))}};
   return T;
 })();
