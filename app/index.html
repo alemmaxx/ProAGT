@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8">
+<title>ProAGT</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:'Barlow';font-weight:400;src:url(fonts/barlow-400.woff2)}@font-face{font-family:'Barlow';font-weight:500;src:url(fonts/barlow-500.woff2)}@font-face{font-family:'Barlow';font-weight:600;src:url(fonts/barlow-600.woff2)}@font-face{font-family:'Barlow Semi Condensed';font-weight:600;src:url(fonts/semi-600.woff2)}@font-face{font-family:'Barlow Semi Condensed';font-weight:700;src:url(fonts/semi-700.woff2)}
+:root{color-scheme:light;--bg:#fff;--ink:#16181b;--mut:#5b5f66;--line:#d5d3ce;--soft:#f3f1ec;--or:#ff6a26;--on:#16181b;--blue:#1746c8;--red:#b3141c;--ok:#0b6b3a}
+@media(prefers-color-scheme:dark){:root{--bg:#17191c;--ink:#f3f1ed;--mut:#b0b3b8;--line:#3c4046;--soft:#22262a;--blue:#8fb0ff;--red:#ff8d8d;--ok:#6fdc9f;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,Arial,sans-serif;line-height:1.1;margin:0}h2{font-size:24px}h3{font-size:19px}p{margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;padding:8px 16px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-weight:600;cursor:pointer}
+button.main{background:var(--or);border-color:var(--or);color:var(--on)}button.sm{padding:6px 12px;font-size:15px}button.arm{background:var(--red);color:var(--bg);border-color:var(--red)}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--or)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{display:block;font-weight:500;font-size:15px}label>input,label>select,label>textarea{margin-top:4px;font-weight:400;font-size:16px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.st{display:grid;gap:16px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.gr{flex:1}
+.mut{color:var(--mut);font-size:15px}.bad{color:var(--red);font-weight:600}.good{color:var(--ok);font-weight:600}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--or);color:var(--on);padding:18px max(16px,4vw)}
+header>div{max-width:1240px;margin:auto}header h1{font-size:clamp(32px,5vw,46px)}header .row{justify-content:space-between}
+header button{background:transparent;border-color:var(--on);color:var(--on)}
+#warn{background:#b3141c;color:#fff;padding:10px 16px;font-weight:600}
+main{max-width:1240px;margin:auto;padding:22px max(16px,4vw) 110px}
+#jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:18px;margin-top:18px}
+.job{display:block;text-align:left;padding:0;overflow:hidden;font-weight:400;width:100%}
+.job .pic{display:block;height:170px;background:var(--soft)}.job img{width:100%;height:100%;object-fit:contain;display:block}
+.job .tx{display:block;padding:12px 14px 14px}.job b{display:block;font:600 20px/1.2 "Barlow Semi Condensed",Barlow,sans-serif}.job .tx span{display:block}
+#edit{display:grid;gap:36px}
+#paper{display:none}
+@media(min-width:960px){#edit{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#paper{display:block;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;align-self:start;background:var(--soft);padding:16px}#pane .pv{display:none}}
+.sheet{display:block;width:100%;background:#fff;box-shadow:0 1px 5px #0005;margin-bottom:14px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1.5px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;max-width:150px;border:0;border-radius:0;padding:6px 2px;min-height:58px;font-size:14px;border-top:4px solid transparent;background:none}
+nav button[aria-current]{border-top-color:var(--or)}nav svg{display:block;margin:0 auto 2px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sec{border-top:2px solid var(--ink);padding-top:12px}.sec .hd{display:flex;gap:6px;margin-bottom:10px}.sec .hd input{font-weight:600}.sec .hd button{padding:0;width:44px;flex:none}
+.phs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.ph img{display:block;width:100%;height:150px;object-fit:contain;border:1.5px solid var(--ink);background:#fff}.ph input,.ph select{margin-top:6px}.ph button{margin-top:6px;width:100%}
+.ans{background:var(--or);color:var(--on);padding:16px 18px;border-radius:8px}.ans strong{display:block;font:700 46px/1 "Barlow Semi Condensed",Barlow,sans-serif;margin:4px 0}.ans p+p{margin-top:4px}
+.gas{display:grid;grid-template-columns:58px repeat(4,minmax(0,1fr));gap:6px;align-items:center;font-size:14px;font-weight:600}.gas span{text-align:center}.gas span:nth-child(5n+1){text-align:left}.gas input{padding:6px 4px;text-align:center}.gas input.no{border-color:var(--red);background:var(--red);color:var(--bg)}
+canvas.pad{display:block;width:100%;aspect-ratio:600/200;background:#fff;border:1.5px solid var(--ink);border-radius:8px;touch-action:none;cursor:crosshair}
+.it{border-top:1.5px solid var(--line);padding-top:12px;display:grid;gap:8px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;z-index:9;max-width:90vw}
+ul{margin:0;padding-left:20px}li button{border:0;padding:4px 0;min-height:36px;background:none;text-decoration:underline;color:var(--blue);text-align:left}
+</style>
+<header><div id="top"><h1>ProAGT</h1></div></header>
+<div id="warn" hidden>Data tak dapat disimpan. Simpan PDF sebelum tutup.</div>
+<main id="app"></main><nav id="nav" hidden></nav><div id="toast" role="status" hidden></div>
+<script src="capacitor.js"></script><script src="jspdf.js"></script><script src="galeri.js"></script><script src="update.js"></script><script src="telefon.js"></script>
+<script>{
+const $=s=>document.querySelector(s),h=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const p2=n=>String(n).padStart(2,'0'),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())},now=()=>{const d=new Date();return p2(d.getHours())+':'+p2(d.getMinutes())};
+const dm=s=>s?s.split('-').reverse().join('/'):'-',num=v=>v===''||v==null||!isFinite(v)?null:+v;
+const rm=n=>'RM '+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','),f=(n,d=2)=>String(+n.toFixed(d));
+/* ---------- storan dalam phone ---------- */
+let db=null;const P={},S={me:{nama:'',reg:'',tel:'',alamat:'',bank:'',akaun:'',logo:''},jobs:[]};
+const open=()=>new Promise((r,j)=>{const q=indexedDB.open('proagt',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
+const tx=(m,fn)=>new Promise((r,j)=>{if(!db)return j();const t=db.transaction('kv',m),q=fn(t.objectStore('kv'));t.oncomplete=()=>r(q&&q.result);t.onerror=t.onabort=()=>j(t.error)});
+const put=(k,v)=>tx('readwrite',s=>s.put(v,k)).catch(()=>{$('#warn').hidden=false}),del=k=>tx('readwrite',s=>s.delete(k)).catch(()=>{});
+let tm=null,dirty=false;const flush=()=>{clearTimeout(tm);if(dirty){dirty=false;const j=cur();j?put('job:'+j.id,j):put('me',S.me)}};
+const save=()=>{dirty=true;clearTimeout(tm);tm=setTimeout(flush,200)};
+addEventListener('pagehide',flush);addEventListener('visibilitychange',flush);
+/* ---------- kiraan ---------- */
+const GAS=[['o2','O2 %'],['lel','LEL %'],['co','CO ppm'],['h2s','H2S ppm']],LV=[['atas','Atas'],['tengah','Tengah'],['bawah','Bawah']];
+const FASA=['Sebelum purging','Selepas purging','Semasa kerja'];
+function udara(u){
+  const g=k=>{const n=num(u[k]);return n>0?n:null};let V=null;
+  if(u.bentuk==='kotak'&&g('p')&&g('l')&&g('t'))V=g('p')*g('l')*g('t');
+  if(u.bentuk==='silinder'&&g('d')&&g('t'))V=Math.PI*(g('d')/2)**2*g('t');
+  if(u.bentuk==='sendiri')V=g('v');
+  const q=g('q'),Q=q&&(u.unit==='cfm'?q*1.699:q),raw=V&&Q?450*V/Q:null;
+  let dur=null;if(u.mula&&u.tamat){const m=s=>+s.slice(0,2)*60+ +s.slice(3);dur=(m(u.tamat)-m(u.mula)+1440)%1440}
+  return{V,Q,raw,T:raw&&Math.ceil(raw-1e-9),min:V&&20*V,cukup:V&&Q?Q>=20*V-1e-9:null,dur};
+}
+/* had klien hanya boleh lebih ketat daripada had asas */
+const had=j=>{const n=k=>num(j.lim[k]);return{o2a:Math.max(19.5,n('o2a')??0),o2b:Math.min(23.5,n('o2b')??99),lel:Math.min(10,n('lel')??99),co:Math.min(25,n('co')??99),h2s:Math.min(10,n('h2s')??99)}};
+const cek=(j,g,v)=>{v=num(v);if(v==null||v<0)return null;const x=had(j);if(g==='o2')return v>=x.o2a&&v<=x.o2b;if(g==='lel'&&j.panas&&v>1)return false;return v<x[g]};
+const setSt=(j,s)=>{let r='lulus';for(const[l]of LV)for(const[g]of GAS){const c=cek(j,g,s.r[l]?.[g]);if(c===false)return'gagal';if(c===null)r='belum'}return r};
+function status(j){const s=j.gas.at(-1);if(!s)return['belum','Belum ada bacaan gas'];const x=setSt(j,s);
+  if(x==='gagal')return['gagal','Bacaan gagal. Jangan masuk'];if(x==='belum')return['belum','Bacaan belum lengkap'];
+  return s.fasa===FASA[0]?['belum','Uji semula selepas purging']:['lulus','Bacaan terakhir dalam had']}
+const hadTx=j=>{const x=had(j);return`Had: O2 ${x.o2a}-${x.o2b}%, LEL ${j.panas?'tidak lebih 1% (kerja panas)':'bawah '+x.lel+'%'}, CO bawah ${x.co} ppm, H2S bawah ${x.h2s} ppm`};
+/* ---------- kerja ---------- */
+const SG=[['agt','AGT'],['client','Client'],['witness','Witness']];
+const next=(pre,list)=>{const y=pre+'-'+today().slice(0,4)+'-';return y+String(Math.max(0,...list.filter(n=>n?.startsWith(y)).map(n=>+n.slice(y.length)||0))+1).padStart(3,'0')};
+const newSet=fasa=>({id:uid(),fasa,masa:now(),r:{atas:{},tengah:{},bawah:{}}});
+const newJob=()=>({id:uid(),no:next('AGT',S.jobs.map(j=>j.no)),site:'',project:'',ruang:'',tarikh:today(),reg:S.me.reg,alat:'',panas:false,lim:{},kol:'2',nota:'',
+  udara:{bentuk:'kotak',unit:'m3',cara:'label'},gas:[],sec:['Sebelum kerja','Pasang blower','Bacaan gas','Semasa kerja','Selepas kerja'].map(n=>({id:uid(),n,ph:[]})),
+  sign:{agt:{nama:S.me.nama,jaw:'Authorised Gas Tester'},client:{nama:'',jaw:''},witness:{nama:'',jaw:''}},inv:null});
+const isi=(j,k)=>{const{sign,inv,sample,...r}=j;const s=JSON.stringify([r,sign[k].nama,sign[k].jaw]);let a=5381;for(let i=0;i<s.length;i++)a=(a*33^s.charCodeAt(i))>>>0;return a+'.'+s.length};
+const signSt=(j,k)=>!j.sign[k].img?'tiada':j.sign[k].h===isi(j,k)?'ok':'lama';
+const total=v=>v.items.reduce((a,i)=>a+Math.round((num(i.q)||0)*(num(i.h)||0)*100),0)/100;
+/* ---------- kertas A4: satu susunan untuk skrin dan PDF ---------- */
+const PDF=window.jspdf?.jsPDF,ruler=PDF?new PDF():null,cx=document.createElement('canvas').getContext('2d');
+const lat=s=>String(s??'').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/[^\n\x20-\x7e\xa0-\xff]/g,'?');
+const tw=(s,z,b)=>{if(ruler){ruler.setFont('helvetica',b?'bold':'normal');ruler.setFontSize(z);return ruler.getTextWidth(s)}cx.font=(b?'bold ':'')+z+'px Arial';return cx.measureText(s).width*.3528};
+function wrap(s,z,w,b){const o=[];for(const para of lat(s).split('\n')){let l='';for(let wd of para.split(' ')){while(tw(wd,z,b)>w){let n=wd.length;while(n>1&&tw(wd.slice(0,n),z,b)>w)n--;if(l){o.push(l);l=''}o.push(wd.slice(0,n));wd=wd.slice(n)}const t=l?l+' '+wd:wd;if(tw(t,z,b)>w){o.push(l);l=wd}else l=t}o.push(l)}return o}
+class Kertas{
+  constructor(foot){this.pg=[];this.foot=foot;this.add()}
+  add(){this.o=[];this.pg.push(this.o);this.y=18}
+  need(n){if(this.y+n>278)this.add()}
+  t(s,x,y,z=10,q={}){this.o.push({k:'t',s:lat(s),x,y,z,...q})}
+  r(x,y,w,hh,fill,line){this.o.push({k:'r',x,y,w,h:hh,fill,line})}
+  l(x,y,X,c='#c9c6c0',w=.25){this.o.push({k:'l',x,y,X,c,w})}
+  im(d,x,y,w,hh){this.o.push({k:'i',d,x,y,w,h:hh})}
+  fit(im,x,y,w,hh){const s=Math.min(w/im.w,hh/im.h),a=im.w*s,b=im.h*s;this.im(im.d,x+(w-a)/2,y+(hh-b)/2,a,b)}
+  head(s,min=24){this.need(min);this.y+=4;this.t(s,15,this.y+4,13,{b:1});this.y+=7;this.l(15,this.y,195,'#16181b',.5);this.y+=5}
+  kv(rows){for(const[a,b]of rows){const L=wrap(b||'-',10,122);this.need(L.length*4.8+3);this.t(a,15,this.y+3,10,{c:'#5b5f66'});L.forEach((s,i)=>this.t(s,72,this.y+3+i*4.8,10,{b:1}));this.y+=L.length*4.8+2;this.l(15,this.y-.6,195);this.y+=.8}}
+  para(s,z=10,q={}){for(const x of wrap(s,z,180,q.b)){this.need(6);this.t(x,15,this.y+3,z,q);this.y+=z*.47}this.y+=2}
+  band(a,b,logo,sample){this.r(0,0,210,30,'#ff6a26');const L=wrap(a,18,logo?140:178,1);this.t(L[0],15,14,18,{b:1});this.t(b+(sample?'   |   CONTOH SAHAJA':''),15,22,10);if(logo)this.fit(logo,165,4,30,22);this.y=36}
+  done(){this.pg.forEach((o,i)=>{this.o=o;this.t(this.foot,15,289,8,{c:'#5b5f66'});this.t(`${i+1} / ${this.pg.length}`,195,289,8,{c:'#5b5f66',a:'end'})});return this.pg}
+}
+const COL={lulus:'#0b6b3a',gagal:'#b3141c',belum:'#5b5f66'};
+function report(j){
+  const k=new Kertas(j.no+(j.sample?'  CONTOH SAHAJA':'')),u=udara(j.udara),U=j.udara,st=status(j);
+  k.band('Laporan Ujian Gas & Pengudaraan',`${j.no}   |   ${dm(j.tarikh)}`,S.me.logo,j.sample);
+  k.kv([['Nama site',j.site],['Nama project',j.project],['Ruang terkurung',j.ruang],['Tarikh',dm(j.tarikh)],['AGT',j.sign.agt.nama],['No. pendaftaran AGT',j.reg],['Client',[j.sign.client.nama,j.sign.client.jaw].filter(Boolean).join(', ')],['Witness',[j.sign.witness.nama,j.sign.witness.jaw].filter(Boolean).join(', ')],['Alat gas (model / siri)',j.alat],['Kerja panas',j.panas?'Ya':'Tidak']]);
+  k.y+=3;k.need(12);k.r(15,k.y,180,10,COL[st[0]]);k.t(st[1],19,k.y+6.6,11,{b:1,c:'#fff'});k.y+=12;
+  k.head('Pengudaraan');
+  const di=U.bentuk==='kotak'?`${U.p||'?'} x ${U.l||'?'} x ${U.t||'?'} m`:U.bentuk==='silinder'?`Diameter ${U.d||'?'} m, tinggi ${U.t||'?'} m`:'Diisi sendiri';
+  k.kv([['Ukuran ruang',di],['Isipadu V',u.V?f(u.V)+' m³':'-'],['Aliran udara Q',u.Q?f(u.Q,1)+' m³/jam ('+(U.cara==='ukur'?'diukur di hujung hos':'label blower, BELUM DIUKUR')+')':'-'],['Masa purging minimum T',u.T?`${u.T} minit  (450 x V / Q)`:'-'],['Purging sebenar',u.dur!=null?`${U.mula} - ${U.tamat}  (${u.dur} minit)${u.T?u.dur>=u.T?'':', KURANG DARIPADA T':''}`:'-'],['Q minimum berterusan',u.min?f(u.min,1)+' m³/jam  (20 x V)':'-'],['Blower',u.cukup==null?'-':u.cukup?'Cukup':'TIDAK CUKUP']]);
+  k.para('T ialah masa minimum anggaran. Kemasukan bergantung pada bacaan gas dan permit.',9,{c:'#5b5f66'});
+  k.head('Bacaan gas',50);
+  if(!j.gas.length)k.para('Belum ada bacaan.');
+  for(const s of j.gas){k.need(33);const x=setSt(j,s);k.t(`${s.fasa}, ${s.masa||'-'}`,15,k.y+3,10.5,{b:1});k.t({lulus:'Dalam had',gagal:'Gagal',belum:'Belum lengkap'}[x],195,k.y+3,10.5,{b:1,a:'end',c:COL[x]});k.y+=5;
+    k.r(15,k.y,180,6,'#f0eee9');GAS.forEach((g,i)=>k.t(g[1],70+i*35,k.y+4.2,9.5,{b:1,a:'middle'}));k.y+=6;
+    for(const[l,n]of LV){k.t(n,17,k.y+4.2,10);GAS.forEach(([g],i)=>{const v=s.r[l]?.[g],c=cek(j,g,v);k.t(v||'-',70+i*35,k.y+4.2,10,{a:'middle',b:c===false,c:c===false?'#b3141c':'#16181b'})});k.y+=6;k.l(15,k.y,195)}k.y+=5}
+  k.para(hadTx(j),9,{c:'#5b5f66'});
+  if(j.nota){k.head('Catatan');k.para(j.nota)}
+  const C=+j.kol||2,W=C===1?180:87,H=C===1?105:66;
+  for(const s of j.sec){const ph=s.ph.filter(x=>P[x.id]);if(!ph.length)continue;k.head(s.n||'Gambar',H+26);
+    for(let i=0;i<ph.length;i+=C){const row=ph.slice(i,i+C),cap=row.map(p=>wrap([p.c,p.m].filter(Boolean).join('  '),9,W)),ch=Math.max(...cap.map(c=>c.length))*4.2+5;k.need(H+ch);
+      row.forEach((p,n)=>{const x=15+n*93;k.r(x,k.y,W,H,'#fff','#16181b');k.fit(P[p.id],x+1,k.y+1,W-2,H-2);cap[n].forEach((c,q)=>k.t(c,x,k.y+H+4+q*4.2,9))});k.y+=H+ch}}
+  k.head('Tandatangan',64);
+  SG.forEach(([key,n],i)=>{const g=j.sign[key],x=15+i*62,s=signSt(j,key);k.t(n,x,k.y+3,10.5,{b:1});k.r(x,k.y+5,56,24,'#fff','#16181b');
+    if(s==='ok')k.fit({d:g.img,w:600,h:200},x+1,k.y+6,54,22);else if(s==='lama')k.t('Perlu sign semula',x+28,k.y+18,9,{a:'middle',c:'#b3141c'});
+    let y=k.y+34;for(const L of[g.nama||'Nama: -',g.jaw,s==='ok'?g.masa:'Tarikh: -'])if(L)for(const t of wrap(L,9,56).slice(0,2)){k.t(t,x,y,9);y+=4.3}});k.y+=60;
+  return k.done()}
+function invois(j){
+  const v=j.inv,m=S.me,k=new Kertas(v.no+(j.sample?'  CONTOH SAHAJA':''));k.band('Invoice',`${v.no}   |   ${dm(v.tarikh)}`,m.logo,j.sample);
+  const a=[m.nama||'Nama AGT: -',...wrap([m.alamat,m.tel].filter(Boolean).join('\n'),10,84)],b=[v.kpd||'Nama client: -',...wrap(v.alamat||'',10,84)];
+  k.t('Daripada',15,k.y+3,9,{c:'#5b5f66'});k.t('Kepada',108,k.y+3,9,{c:'#5b5f66'});a.forEach((s,i)=>k.t(s,15,k.y+9+i*5,10,{b:!i}));b.forEach((s,i)=>k.t(s,108,k.y+9+i*5,10,{b:!i}));k.y+=12+Math.max(a.length,b.length)*5;
+  k.kv([['Site',j.site],['Project',j.project],['Report',j.no],['Bayar sebelum',dm(v.akhir)]]);k.y+=5;
+  k.r(15,k.y,180,8,'#16181b');k.t('Perkara',18,k.y+5.4,10,{b:1,c:'#fff'});[['Qty',128],['Harga',160],['Jumlah',192]].forEach(([s,x])=>k.t(s,x,k.y+5.4,10,{b:1,c:'#fff',a:'end'}));k.y+=10;
+  for(const i of v.items){const L=wrap(i.d||'-',10,88),q=num(i.q)||0,p=num(i.h)||0;k.need(L.length*5+4);L.forEach((s,n)=>k.t(s,18,k.y+4+n*5,10));k.t(`${f(q)} ${i.u||''}`,128,k.y+4,10,{a:'end'});k.t(p.toFixed(2),160,k.y+4,10,{a:'end'});k.t((Math.round(q*p*100)/100).toFixed(2),192,k.y+4,10,{a:'end'});k.y+=L.length*5+2;k.l(15,k.y,195);k.y+=1}
+  k.need(50);k.y+=3;k.r(115,k.y,80,13,'#ff6a26');k.t('Jumlah',119,k.y+8.4,12,{b:1});k.t(rm(total(v)),192,k.y+8.4,14,{b:1,a:'end'});k.y+=20;
+  if(v.dibayar)k.para('SUDAH DIBAYAR',13,{b:1,c:COL.lulus});
+  k.para('Bayar kepada',9,{c:'#5b5f66'});k.para(m.bank||m.akaun?[m.bank,m.akaun,m.nama].filter(Boolean).join('\n'):'Maklumat bank belum diisi',10.5,{b:1});if(v.nota)k.para(v.nota);
+  return k.done()}
+const svg=pg=>pg.map((o,i)=>`<svg class="sheet" viewBox="0 0 210 297" role="img" aria-label="Muka ${i+1}" font-family="Helvetica,Arial,sans-serif">`+o.map(e=>e.k==='t'?`<text x="${e.x}" y="${e.y}" font-size="${e.z*.3528}" fill="${e.c||'#16181b'}"${e.b?' font-weight="700"':''} text-anchor="${e.a||'start'}">${h(e.s)}</text>`:e.k==='r'?`<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="${e.fill}"${e.line?` stroke="${e.line}" stroke-width=".35"`:''}/>`:e.k==='l'?`<path d="M${e.x} ${e.y}H${e.X}" stroke="${e.c}" stroke-width="${e.w}"/>`:`<image href="${h(e.d)}" x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}"/>`).join('')+'</svg>').join('');
+function pdf(pg){const d=new PDF({compress:true});pg.forEach((o,i)=>{if(i)d.addPage();for(const e of o){
+  if(e.k==='t'){d.setFont('helvetica',e.b?'bold':'normal');d.setFontSize(e.z);d.setTextColor(e.c||'#16181b');d.text(e.s,e.x,e.y,{align:{end:'right',middle:'center'}[e.a]||'left'})}
+  if(e.k==='r'){d.setFillColor(e.fill);if(e.line){d.setDrawColor(e.line);d.setLineWidth(.35)}d.rect(e.x,e.y,e.w,e.h,e.line?'FD':'F')}
+  if(e.k==='l'){d.setDrawColor(e.c);d.setLineWidth(e.w);d.line(e.x,e.y,e.X,e.y)}
+  if(e.k==='i')d.addImage(e.d,e.d.startsWith('data:image/png')?'PNG':'JPEG',e.x,e.y,e.w,e.h,undefined,'FAST')}});return d.output('blob')}
+async function hantar(nama,blob){if(Telefon.asli)return Telefon.kongsi(nama,blob);const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nama;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+/* ---------- backup: satu baris untuk setiap rekod ---------- */
+const ID=/^\w{1,40}$/,GMB=/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/;
+const sahGambar=v=>!!v&&GMB.test(v.d)&&v.w>0&&v.h>0;
+const sahKerja=v=>!!v&&ID.test(v.id)&&typeof v.no==='string'&&Array.isArray(v.gas)&&v.gas.every(g=>g&&g.r)&&Array.isArray(v.sec)&&v.sec.every(q=>q&&Array.isArray(q.ph)&&q.ph.every(p=>p&&ID.test(p.id)))&&!!v.udara&&!!v.lim&&SG.every(([k])=>v.sign?.[k]&&(!v.sign[k].img||GMB.test(v.sign[k].img)))&&(!v.inv||Array.isArray(v.inv.items));
+async function backup(){flush();const L=['{"proagt":1}\n',JSON.stringify({k:'me',v:S.me})+'\n'];for(const j of S.jobs){if(j.sample)continue;for(const q of j.sec)for(const p of q.ph)if(P[p.id])L.push(JSON.stringify({k:'ph:'+p.id,v:P[p.id]})+'\n');L.push(JSON.stringify({k:'job:'+j.id,v:j})+'\n')}
+  try{await hantar('ProAGT_backup_'+today()+'.txt',new Blob(L,{type:'text/plain'}))}catch(e){toast('Backup gagal')}}
+async function pulih(file){try{const L=(await file.text()).split('\n').filter(Boolean).map(x=>JSON.parse(x));if(!L[0]?.proagt)throw 0;let n=0;const G={};
+  for(const{k,v}of L){if(!k)continue;if(k.startsWith('ph:')&&ID.test(k.slice(3))&&sahGambar(v))G[k.slice(3)]=v;
+    if(k==='me'&&!S.me.nama){for(const f of['nama','reg','tel','alamat','bank','akaun'])if(typeof v?.[f]==='string')S.me[f]=v[f];if(sahGambar(v?.logo))S.me.logo=v.logo;await put('me',S.me)}
+    if(k.startsWith('job:')&&sahKerja(v)&&!S.jobs.some(j=>j.id===v.id)){for(const q of v.sec)for(const p of q.ph)if(G[p.id]&&!P[p.id]){P[p.id]=G[p.id];await put('ph:'+p.id,G[p.id])}S.jobs.push(v);await put('job:'+v.id,v);n++}}
+  S.jobs.sort((a,b)=>b.id<a.id?-1:1);draw();toast(n+' kerja dimasukkan')}catch(e){toast('Fail backup tak betul')}}
+async function simpan(jenis){const j=cur();flush();if(!PDF)return toast('PDF tak dapat dibuat');
+  try{const blob=pdf(jenis==='inv'?invois(j):report(j)),filename=(jenis==='inv'?j.inv.no:j.no)+(j.site?'_'+j.site.replace(/[^\w-]+/g,'_'):'')+'.pdf';
+    await hantar(filename,blob);
+  }catch(e){toast('PDF tak dapat dikongsi')}}
+/* ---------- skrin ---------- */
+let V={v:'home',id:null,tab:'info',siap:'rep'},cari='';const cur=()=>V.v==='job'?S.jobs.find(j=>j.id===V.id):null;
+let tt;const toast=s=>{const t=$('#toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3000)};
+const get=(o,p)=>p.split('.').reduce((a,k)=>a?.[k],o),set=(o,p,v)=>{const a=p.split('.'),l=a.pop();a.reduce((x,k)=>x[k]??={},o)[l]=v};
+const fld=(o,n,k,type='text',x='')=>`<label>${n}<input id="i-${k.replace(/\./g,'-')}" data-k="${k}" type="${type}" value="${h(get(o,k))}" ${type==='number'?'min="0" step="any" inputmode="decimal"':''} ${x}></label>`;
+const area=(o,n,k)=>`<label>${n}<textarea id="i-${k.replace(/\./g,'-')}" data-k="${k}" rows="3">${h(get(o,k))}</textarea></label>`;
+const sel=(o,n,k,op)=>`<label>${n}<select id="i-${k.replace(/\./g,'-')}" data-k="${k}" data-re>${op.map(([v,t])=>`<option value="${h(v)}"${get(o,k)===v?' selected':''}>${h(t)}</option>`).join('')}</select></label>`;
+const btn=(a,t,c='',x='')=>`<button data-a="${a}" class="${c}" ${x}>${t}</button>`;
+const TAB=[['info','Info','M5 3h14v18H5zM9 8h6M9 12h6M9 16h3'],['gambar','Gambar','M3 7h4l2-3h6l2 3h4v13H3zM12 17a4 4 0 100-8 4 4 0 000 8z'],['udara','Udara','M3 9h11a3 3 0 10-3-3M3 14h15a3 3 0 11-3 3M3 19h6'],['gas','Gas','M7 3h10v18H7zM10 7h4v4h-4zM10 15h.01M14 15h.01'],['sign','Sign','M4 20h16M5 15L15 5l4 4L9 19H5z'],['siap','Report','M6 2h9l4 4v16H6zM9 13l2 2 4-4']];
+const pane={
+ info:j=>`<h2>Info kerja</h2>${fld(j,'Nama site','site')}${fld(j,'Nama project','project')}${fld(j,'Ruang terkurung','ruang')}<div class="two">${fld(j,'Tarikh','tarikh','date')}${fld(j,'No. report','no')}</div>${fld(j,'Nama AGT','sign.agt.nama')}${fld(j,'No. pendaftaran AGT','reg')}${fld(j,'Nama client','sign.client.nama')}${fld(j,'Nama witness','sign.witness.nama')}${fld(j,'Alat gas (model / siri)','alat')}${area(j,'Catatan','nota')}<div class="row">${btn('salin','Salin kerja')}${btn('padam','Padam kerja','','data-arm')}</div>`,
+ gambar:j=>`<h2>Gambar</h2>${sel(j,'Saiz dalam report','kol',[['2','Sedang, 2 sebaris'],['1','Besar, 1 sebaris']])}`+j.sec.map((s,i)=>`<section class="sec"><div class="hd"><input id="i-sec-${i}-n" data-k="sec.${i}.n" value="${h(s.n)}" aria-label="Nama bahagian">${btn('naik','↑','',`data-i="${i}" aria-label="Naik" ${i?'':'disabled'}`)}${btn('turun','↓','',`data-i="${i}" aria-label="Turun" ${i<j.sec.length-1?'':'disabled'}`)}</div><div class="row">${btn('kamera','Ambil gambar','main',`data-i="${i}"`)}${btn('galeri','Pilih gambar','',`data-i="${i}"`)}${s.ph.length?'':btn('buangsec','Buang','',`data-i="${i}"`)}</div>${s.ph.length?`<div class="phs">${s.ph.map((p,n)=>`<div class="ph"><img src="${h(P[p.id]?.d)}" alt="${h(p.c||s.n)}"><input id="i-c-${p.id}" data-k="sec.${i}.ph.${n}.c" value="${h(p.c)}" placeholder="Nama gambar" aria-label="Nama gambar"><select data-pindah="${i}.${n}" aria-label="Bahagian">${j.sec.map((q,z)=>`<option value="${z}"${z===i?' selected':''}>${h(q.n)}</option>`).join('')}</select>${btn('buangph','Padam','sm',`data-i="${i}" data-n="${n}" data-arm`)}</div>`).join('')}</div>`:''}</section>`).join('')+btn('tambahsec','+ Bahagian'),
+ udara:j=>{const u=j.udara;return`<h2>Pengudaraan</h2>${sel(j,'Bentuk ruang','udara.bentuk',[['kotak','Segi empat'],['silinder','Silinder'],['sendiri','Isi V sendiri']])}${u.bentuk==='kotak'?`<div class="three">${fld(j,'Panjang (m)','udara.p','number')}${fld(j,'Lebar (m)','udara.l','number')}${fld(j,'Tinggi (m)','udara.t','number')}</div>`:u.bentuk==='silinder'?`<div class="two">${fld(j,'Diameter (m)','udara.d','number')}${fld(j,'Tinggi (m)','udara.t','number')}</div>`:fld(j,'V (m³)','udara.v','number')}<div class="two">${fld(j,'Q blower','udara.q','number')}${sel(j,'Unit Q','udara.unit',[['m3','m³/jam'],['cfm','CFM']])}</div>${sel(j,'Q daripada','udara.cara',[['ukur','Ukur di hujung hos'],['label','Label blower']])}<div class="ans" id="ans" aria-live="polite"></div><div class="two">${fld(j,'Mula purging','udara.mula','time')}${fld(j,'Tamat purging','udara.tamat','time')}</div><p id="dur"></p>`},
+ gas:j=>`<h2>Bacaan gas</h2><p id="gst" aria-live="polite"></p><label class="chk"><input type="checkbox" id="i-panas" data-k="panas" ${j.panas?'checked':''}>Kerja panas</label>${j.gas.map((s,i)=>`<section class="sec st"><div class="two">${sel(j,'Bila',`gas.${i}.fasa`,FASA.map(x=>[x,x]))}${fld(j,'Masa',`gas.${i}.masa`,'time')}</div><div class="gas"><span></span>${GAS.map(g=>`<span>${g[1]}</span>`).join('')}${LV.map(([l,n])=>`<span>${n}</span>`+GAS.map(([g,t])=>`<input type="number" min="0" step="any" inputmode="decimal" id="i-g-${i}-${l}-${g}" data-k="gas.${i}.r.${l}.${g}" data-g="${g}" value="${h(s.r[l]?.[g])}" aria-label="${n} ${t}">`).join('')).join('')}</div><div class="row"><span class="gr" data-gs="${i}"></span>${btn('buanggas','Padam','sm',`data-i="${i}" data-arm`)}</div></section>`).join('')}<div>${btn('tambahgas','+ Bacaan','main')}</div><details><summary>Had client (jika lebih ketat)</summary><div class="two" style="margin-top:12px">${fld(j,'O2 minimum %','lim.o2a','number','placeholder="19.5"')}${fld(j,'O2 maksimum %','lim.o2b','number','placeholder="23.5"')}${fld(j,'LEL bawah %','lim.lel','number','placeholder="10"')}${fld(j,'CO bawah ppm','lim.co','number','placeholder="25"')}${fld(j,'H2S bawah ppm','lim.h2s','number','placeholder="10"')}</div></details><p class="mut" id="had"></p>`,
+ sign:j=>`<h2>Tandatangan</h2>`+SG.map(([k,n])=>`<section class="sec st"><h3>${n}</h3>${fld(j,'Nama',`sign.${k}.nama`)}${fld(j,k==='agt'?'Jawatan':'Jawatan / syarikat',`sign.${k}.jaw`)}<canvas class="pad" width="600" height="200" data-s="${k}" aria-label="Sign ${n}"></canvas><div class="row"><span class="gr" data-ss="${k}"></span>${btn('padamsign','Padam sign','sm',`data-s="${k}"`)}</div></section>`).join(''),
+ siap:j=>{const v=j.inv,seg=`<div class="row">${btn('seg','Report',V.siap==='rep'?'main':'','data-v="rep"')}${btn('seg','Invoice',V.siap==='inv'?'main':'','data-v="inv"')}</div>`;
+  if(V.siap==='rep'){const L=kurang(j);return seg+(L.length?`<div><h3>Belum lengkap</h3><ul>${L.map(([t,s])=>`<li>${btn('tab',s,'',`data-t="${t}"`)}</li>`).join('')}</ul></div>`:'<p class="good">Semua lengkap</p>')+btn('pdf','Kongsi report PDF','main','data-v="rep"')+'<div class="pv" id="pv"></div>'}
+  if(!v)return seg+btn('buatinv','Buat invoice','main');
+  return seg+`<div class="two">${fld(j,'No. invoice','inv.no')}${fld(j,'Tarikh','inv.tarikh','date')}</div>${fld(j,'Bayar sebelum','inv.akhir','date')}${fld(j,'Kepada','inv.kpd')}${area(j,'Alamat client','inv.alamat')}`+v.items.map((x,i)=>`<div class="it">${fld(j,'Perkara',`inv.items.${i}.d`)}<div class="three">${fld(j,'Qty',`inv.items.${i}.q`,'number')}${fld(j,'Unit',`inv.items.${i}.u`)}${fld(j,'Harga (RM)',`inv.items.${i}.h`,'number')}</div>${v.items.length>1?`<div>${btn('buangitem','Buang','sm',`data-i="${i}"`)}</div>`:''}</div>`).join('')+`<div>${btn('tambahitem','+ Item')}</div><div class="ans"><p>Jumlah</p><strong id="jum"></strong></div>${area(j,'Nota','inv.nota')}<label class="chk"><input type="checkbox" id="i-inv-dibayar" data-k="inv.dibayar" ${v.dibayar?'checked':''}>Sudah dibayar</label>${S.me.akaun?'':`<p class="bad">Maklumat bank belum diisi</p>`}<div class="row">${btn('pdf','Kongsi invoice PDF','main','data-v="inv"')}${btn('profil','Profil & bank')}</div><div class="pv" id="pv"></div>`}
+};
+function kurang(j){const L=[],u=udara(j.udara);for(const[k,n]of[['site','Nama site'],['project','Nama project'],['tarikh','Tarikh']])if(!j[k])L.push(['info',n]);
+  if(!u.T)L.push(['udara','V dan Q']);else{if(j.udara.cara!=='ukur')L.push(['udara','Q belum diukur']);if(!u.cukup)L.push(['udara','Blower tak cukup']);if(u.dur==null)L.push(['udara','Masa purging']);else if(u.dur<u.T)L.push(['udara','Purging kurang daripada T'])}
+  const s=status(j);if(s[0]!=='lulus')L.push(['gas',s[1]]);if(!j.sec.some(x=>x.ph.length))L.push(['gambar','Gambar']);
+  for(const[k,n]of SG){if(!j.sign[k].nama)L.push(['sign','Nama '+n]);const x=signSt(j,k);if(x!=='ok')L.push(['sign',(x==='lama'?'Sign semula: ':'Sign ')+n])}return L}
+function draw(){
+  const j=cur();if(V.v==='job'&&!j)V.v='home';$('#nav').hidden=!j;
+  if(j){$('#top').innerHTML=`<div class="row">${btn('home','Senarai')}<span id="simpan">${j.sample?'Contoh kerja':'Simpan automatik'}</span></div><h1 id="ttl" style="margin-top:12px"></h1><p id="sub"></p>`;
+    $('#app').innerHTML=`<div id="edit"><div id="pane" class="st">${pane[V.tab](j)}</div><aside id="paper" aria-label="Contoh cetakan"></aside></div>`;
+    $('#nav').innerHTML=TAB.map(([k,n,d])=>`<button data-a="tab" data-t="${k}" ${k===V.tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join('');
+    document.querySelectorAll('.pad').forEach(pad);live();kertas();return}
+  if(V.v==='me'){$('#top').innerHTML=`<div class="row">${btn(V.id?'balik':'home','Kembali')}</div><h1 style="margin-top:12px">Profil AGT</h1>`;
+    $('#app').innerHTML=`<div class="st" style="max-width:620px">${fld(S.me,'Nama','nama')}${fld(S.me,'No. pendaftaran AGT','reg')}${fld(S.me,'Telefon','tel','tel')}${area(S.me,'Alamat','alamat')}${fld(S.me,'Bank','bank')}${fld(S.me,'No. akaun','akaun','text','inputmode="numeric" autocomplete="off"')}<div class="row">${S.me.logo?`<img src="${h(S.me.logo.d)}" alt="Logo" style="height:64px;background:#fff">`:''}${btn('logo','Pilih logo')}${S.me.logo?btn('buanglogo','Buang logo'):''}</div><section class="sec st"><h3>Data</h3><p class="mut">Data dalam phone ini sahaja</p><div class="row">${btn('backup','Backup')}${btn('pulih','Masukkan backup')}</div></section><section class="sec st"><p class="mut">${Telefon.versi}</p><div>${btn('update','Semak update')}</div></section></div>`;return}
+  const ht=S.jobs.filter(x=>x.inv&&!x.inv.dibayar&&!x.sample).reduce((a,x)=>a+total(x.inv),0);
+  $('#top').innerHTML=`<div class="row"><h1>ProAGT</h1>${btn('profil','Profil')}</div><p>${S.jobs.length} kerja, belum dibayar ${rm(ht)}</p>`;
+  $('#app').innerHTML=`<div class="row">${btn('baru','+ Kerja baru','main')}<input id="i-cari" class="gr" type="search" placeholder="Cari site atau project" aria-label="Cari" value="${h(cari)}" style="flex-basis:180px"></div><div id="jobs"></div>`;list()}
+function list(){const q=cari.toLowerCase(),L=S.jobs.filter(j=>[j.site,j.project,j.no,j.sign.client.nama].join(' ').toLowerCase().includes(q));
+  $('#jobs').innerHTML=L.map(j=>{const p=j.sec.flatMap(s=>s.ph).find(p=>P[p.id]),s=status(j);return`<button class="job" data-a="buka" data-id="${h(j.id)}"><span class="pic">${p?`<img src="${h(P[p.id].d)}" alt="">`:''}</span><span class="tx"><b>${h(j.site||'Site belum diisi')}</b><span>${h(j.project||'-')}</span><span class="mut">${j.sample?'Contoh, ':''}${dm(j.tarikh)}, ${h(j.no)}</span><span class="${s[0]==='lulus'?'good':s[0]==='gagal'?'bad':'mut'}">${s[1]}</span>${j.inv?`<span>${rm(total(j.inv))} ${j.inv.dibayar?'dibayar':'belum dibayar'}</span>`:''}</span></button>`}).join('')||'<p class="mut">Tiada kerja</p>'}
+function live(){const j=cur();if(!j)return;$('#ttl').textContent=j.site||'Kerja baru';$('#sub').textContent=[j.project,dm(j.tarikh)].filter(Boolean).join(', ');
+  const u=udara(j.udara);if($('#ans')){$('#ans').innerHTML=u.T?`<p>Masa purging minimum (T)</p><strong>${u.T} minit</strong><p>V ${f(u.V)} m³, Q ${f(u.Q,1)} m³/jam</p><p>Berterusan: perlu ${f(u.min,1)} m³/jam. <b>${u.cukup?'Blower cukup':'Blower tak cukup'}</b></p>${j.udara.cara==='ukur'?'':'<p><b>Q belum diukur. T mungkin lebih lama</b></p>'}<p>Uji gas sebelum masuk</p>`:`<p>V ${u.V?f(u.V)+' m³':'belum ada'}</p><p>Isi V dan Q untuk dapat T</p>`;
+    const d=$('#dur');d.className=u.dur!=null&&u.T&&u.dur<u.T?'bad':'mut';d.textContent=u.dur==null?'':`${u.dur} minit`+(u.T&&u.dur<u.T?`, kurang ${u.T-u.dur} minit`:'')}
+  if($('#gst')){const s=status(j);$('#gst').className={lulus:'good',gagal:'bad',belum:'mut'}[s[0]];$('#gst').textContent=s[1]+(s[0]==='lulus'?'. Ikut permit dan terus pantau':'');$('#had').textContent=hadTx(j);
+    document.querySelectorAll('[data-g]').forEach(e=>e.classList.toggle('no',cek(j,e.dataset.g,get(j,e.dataset.k))===false));document.querySelectorAll('[data-gs]').forEach(e=>{const x=setSt(j,j.gas[e.dataset.gs]);e.className='gr '+{lulus:'good',gagal:'bad',belum:'mut'}[x];e.textContent={lulus:'Dalam had',gagal:'Gagal',belum:'Belum lengkap'}[x]})}
+  document.querySelectorAll('[data-ss]').forEach(e=>{const s=signSt(j,e.dataset.ss);e.className='gr '+(s==='ok'?'good':s==='lama'?'bad':'mut');e.textContent=s==='ok'?j.sign[e.dataset.ss].masa:s==='lama'?'Report berubah. Sign semula':'Belum sign'});
+  if($('#jum'))$('#jum').textContent=rm(total(j.inv))}
+let kt;const kertas=()=>{const j=cur();if(!j)return;const s=svg(V.tab==='siap'&&V.siap==='inv'&&j.inv?invois(j):report(j));for(const e of[$('#paper'),$('#pv')])if(e&&getComputedStyle(e).display!=='none')e.innerHTML=s},soon=()=>{clearTimeout(kt);kt=setTimeout(kertas,350)};
+addEventListener('resize',soon);
+function pad(c){const j=cur(),k=c.dataset.s,g=j.sign[k],x=c.getContext('2d');x.lineWidth=4;x.lineCap=x.lineJoin='round';x.strokeStyle='#10206b';if(signSt(j,k)==='ok'){const i=new Image;i.onload=()=>x.drawImage(i,0,0);i.src=g.img}
+  let on=false;const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*200/r.height]};
+  c.onpointerdown=e=>{e.preventDefault();if(!g.nama)return toast('Isi nama dulu');if(signSt(j,k)!=='ok')x.clearRect(0,0,600,200);on=true;try{c.setPointerCapture(e.pointerId)}catch{}x.beginPath();x.moveTo(...at(e));x.lineTo(...at(e));x.stroke()};
+  c.onpointermove=e=>{if(on){x.lineTo(...at(e));x.stroke()}};c.onpointerup=c.onpointercancel=()=>{if(!on)return;on=false;g.img=c.toDataURL('image/png');g.masa=dm(today())+' '+now();g.h=isi(j,k);save();live();soon()}}
+/* ---------- gambar ---------- */
+const kecil=(file,max,png)=>new Promise((r,x)=>{const u=URL.createObjectURL(file),i=new Image;i.onload=()=>{const s=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);r({d:png?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.8),w:c.width,h:c.height})};i.onerror=()=>{URL.revokeObjectURL(u);x()};i.src=u});
+function pilih(cam,fn,multi=true){const i=document.createElement('input');i.type='file';i.accept='image/*';if(cam)i.capture='environment';else i.multiple=multi;i.style.display='none';document.body.append(i);i.onchange=async()=>{const fs=[...i.files];i.remove();let bad=0;for(const x of fs)try{await fn(x)}catch{bad++}if(bad)toast(bad+' gambar tak dapat dibuka')};i.oncancel=()=>i.remove();i.click()}
+const ambil=async(cam,i)=>{const j=cur(),s=j.sec[i],masuk=async x=>{const o=await kecil(x,1400),id=uid();P[id]=o;await put('ph:'+id,o);s.ph.push({id,c:'',m:cam?dm(today())+' '+now():''});await put('job:'+j.id,j);draw()};
+  if(cam&&Telefon.asli)try{const b=await Telefon.kamera();if(b)await masuk(b)}catch(e){toast('Kamera tak dapat dibuka')}else pilih(cam,masuk)};
+/* ---------- butang ---------- */
+const go=(o)=>{flush();Object.assign(V,o);draw();scrollTo(0,0)};
+const A={home:()=>go({v:'home',id:null}),balik:()=>go({v:'job'}),profil:()=>go({v:'me'}),tab:d=>go({tab:d.t}),seg:d=>go({siap:d.v}),
+ baru(){const j=newJob();S.jobs.unshift(j);go({v:'job',id:j.id,tab:'info',siap:'rep'});save()},buka:d=>go({v:'job',id:d.id,tab:'info',siap:'rep'}),
+ salin(){const a=cur(),j=newJob();for(const k of['site','project','ruang','reg','alat','panas','kol'])j[k]=a[k];j.lim={...a.lim};const{q,mula,tamat,...u}=a.udara;j.udara=u;j.sec=a.sec.map(s=>({id:uid(),n:s.n,ph:[]}));for(const[k]of SG)j.sign[k]={nama:a.sign[k].nama,jaw:a.sign[k].jaw};S.jobs.unshift(j);go({id:j.id,tab:'info'});save();toast('Kerja disalin')},
+ padam(){const j=cur();dirty=false;clearTimeout(tm);S.jobs=S.jobs.filter(x=>x!==j);del('job:'+j.id);j.sec.forEach(s=>s.ph.forEach(p=>del('ph:'+p.id)));go({v:'home',id:null})},
+ kamera:d=>ambil(true,d.i),galeri:d=>ambil(false,d.i),naik:d=>tukar(+d.i,-1),turun:d=>tukar(+d.i,1),
+ tambahsec(){cur().sec.push({id:uid(),n:'Bahagian baru',ph:[]});ubah()},buangsec(d){cur().sec.splice(d.i,1);ubah()},buangph(d){const[p]=cur().sec[d.i].ph.splice(d.n,1);del('ph:'+p.id);ubah()},
+ tambahgas(){const j=cur();j.gas.push(newSet(FASA[Math.min(j.gas.length,1)]));ubah()},buanggas(d){cur().gas.splice(d.i,1);ubah()},
+ padamsign(d){const g=cur().sign[d.s];delete g.img;delete g.h;delete g.masa;ubah()},
+ buatinv(){const j=cur(),t=new Date();t.setDate(t.getDate()+14);j.inv={no:next('INV',S.jobs.map(x=>x.inv?.no)),tarikh:today(),akhir:t.getFullYear()+'-'+p2(t.getMonth()+1)+'-'+p2(t.getDate()),kpd:j.sign.client.jaw||j.sign.client.nama,alamat:'',items:[{d:'Khidmat AGT',q:'1',u:'hari',h:''}],nota:'',dibayar:false};ubah()},
+ tambahitem(){cur().inv.items.push({d:'',q:'1',u:'',h:''});ubah()},buangitem(d){cur().inv.items.splice(d.i,1);ubah()},pdf:d=>simpan(d.v),
+ logo(){pilih(false,async x=>{S.me.logo=await kecil(x,500,true);save();draw()},false)},buanglogo(){S.me.logo='';save();draw()},backup,update:()=>semak(true,toast),
+ pulih(){const i=document.createElement('input');i.type='file';i.style.display='none';document.body.append(i);i.onchange=()=>{const x=i.files[0];i.remove();if(x)pulih(x)};i.oncancel=()=>i.remove();i.click()}};
+const ubah=()=>{save();draw()},tukar=(i,n)=>{const s=cur().sec;[s[i],s[i+n]]=[s[i+n],s[i]];ubah()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if('arm'in b.dataset&&!b.classList.contains('arm')){const t=b.textContent;b.classList.add('arm');b.textContent='Tekan lagi';setTimeout(()=>{b.classList.remove('arm');b.textContent=t},2500);return}A[b.dataset.a](b.dataset)});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='i-cari'){cari=t.value;return list()}const k=t.dataset.k;if(!k)return;set(cur()||S.me,k,t.type==='checkbox'?t.checked:t.value);save();if('re'in t.dataset){draw();document.getElementById(t.id)?.focus()}else{live();soon()}});
+document.addEventListener('change',e=>{const k=e.target.dataset.pindah;if(!k)return;const[i,n]=k.split('.'),j=cur();j.sec[e.target.value].ph.push(...j.sec[i].ph.splice(n,1));ubah()});
+/* ---------- contoh ---------- */
+function lukis(w,hh,fn){const c=document.createElement('canvas');c.width=w;c.height=hh;const x=c.getContext('2d'),B=(col,a,b,p,q,r=0)=>{x.fillStyle=col;x.beginPath();x.roundRect(a,b,p,q,r);x.fill()},E=(col,a,b,p,q)=>{x.fillStyle=col;x.beginPath();x.ellipse(a,b,p,q,0,0,7);x.fill()};fn(x,B,E);return{d:c.toDataURL('image/jpeg',.85),w,h:hh}}
+const jalan=(B,w,hh)=>{B('#bcd9e6',0,0,w,hh*.36);B('#7d9a6a',0,hh*.3,w,hh*.1);B('#8c8f92',0,hh*.38,w,hh)},kon=(x,B,a,b)=>{x.fillStyle='#f05a1a';x.beginPath();x.moveTo(a,b-150);x.lineTo(a+50,b);x.lineTo(a-50,b);x.fill();B('#fff',a-29,b-75,58,24);B('#c9430d',a-64,b-6,128,18,5)};
+const lubang=(E)=>{E('#6d7073',480,520,230,88);E('#1b1d1f',480,520,190,66);E('#2c3033',480,535,150,45)};
+const GB={mh:()=>lukis(960,720,(x,B,E)=>{jalan(B,960,720);lubang(E);E('#55595d',800,610,130,48);E('#777c81',800,602,120,42);kon(x,B,150,560);kon(x,B,760,440)}),
+ bl:()=>lukis(960,720,(x,B,E)=>{jalan(B,960,720);lubang(E);x.strokeStyle='#ffc53d';x.lineWidth=74;x.lineCap='round';x.beginPath();x.moveTo(250,500);x.bezierCurveTo(330,330,480,330,480,520);x.stroke();x.strokeStyle='#c98f10';x.lineWidth=5;for(let i=0;i<9;i++){x.beginPath();x.moveTo(300+i*18,380-i*6);x.lineTo(320+i*18,450-i*8);x.stroke()}B('#1c58b8',70,420,220,190,24);E('#123b80',180,515,78,78);E('#c5d4ee',180,515,60,60);E('#123b80',180,515,18,18)}),
+ mt:()=>lukis(720,960,(x,B,E)=>{B('#9a9d9f',0,0,720,960);B('#23262a',150,110,420,740,60);B('#ffb81c',172,132,376,696,46);B('#1d2023',210,190,300,300,18);B('#cfe3cf',226,206,268,268,8);x.fillStyle='#16241a';x.font='bold 44px Arial';[['O2','20.9'],['LEL','0'],['CO','2'],['H2S','0']].forEach(([a,b],i)=>{x.fillText(a,244,262+i*60);x.textAlign='right';x.fillText(b,476,262+i*60);x.textAlign='left'});E('#23262a',290,590,46,46);E('#23262a',430,590,46,46);for(let i=0;i<4;i++)E('#6d4d00',245+i*76,730,24,24)})};
+function contoh(){const j=newJob();Object.assign(j,{sample:true,no:'AGT-CONTOH-01',site:'Chamber Jalan Contoh 1',project:'Pemasangan data logger',ruang:'Chamber injap bawah tanah',alat:'4-gas detector'});
+  Object.assign(j.udara,{cara:'ukur',p:'3',l:'2',t:'2.5',q:'600',mula:'09:10',tamat:'09:25'});const R=a=>Object.fromEntries(LV.map(([l],i)=>[l,Object.fromEntries(GAS.map(([g],n)=>[g,a[i][n]]))]));
+  j.gas=[{id:uid(),fasa:FASA[0],masa:'09:05',r:R([['20.4','0','2','1'],['19.6','2','4','6'],['18.9','4','6','14']])},{id:uid(),fasa:FASA[1],masa:'09:27',r:R([['20.9','0','1','0'],['20.9','0','2','0'],['20.8','0','2','0']])}];
+  const g=(i,k,c)=>{const id=uid();P[id]=GB[k]();put('ph:'+id,P[id]);j.sec[i].ph.push({id,c,m:''})};g(0,'mh','Keadaan chamber');g(1,'bl','Hos sampai ke dasar');g(2,'mt','Bacaan selepas purging');
+  j.sign.agt.nama='Nama AGT';j.sign.client={nama:'Nama Client',jaw:'Syarikat Contoh'};j.sign.witness={nama:'Nama Witness',jaw:'Penyelia tapak'};S.jobs=[j];put('job:'+j.id,j)}
+async function start(){try{db=await open();const ks=await tx('readonly',s=>s.getAllKeys()),vs=await tx('readonly',s=>s.getAll());ks.forEach((k,i)=>{if(k==='me')Object.assign(S.me,vs[i]);else if(k.startsWith('job:'))S.jobs.push(vs[i]);else if(k.startsWith('ph:'))P[k.slice(3)]=vs[i]});S.jobs.sort((a,b)=>b.id<a.id?-1:1);if(!ks.length){contoh();put('me',S.me)}}catch{$('#warn').hidden=false;if(!S.jobs.length)contoh()}
+  draw()}
+const balik=()=>{if(V.v==='home')return false;if(V.v==='me'&&V.id)go({v:'job'});else go({v:'home',id:null});return true};
+const semak=Telefon.mula({balik,lapang:()=>V.v==='home',sebelum:flush});
+navigator.storage?.persist?.().catch(()=>{});start();
+}</script></body></html>

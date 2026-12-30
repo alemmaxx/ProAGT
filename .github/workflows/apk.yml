@@ -1,0 +1,152 @@
+name: Bina APK ProAGT
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'kongsi/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    env:
+      NAMA: ProAGT
+      ID: com.proagt.app
+      FAIL: ProAGT.apk
+      TAG: app
+      NO: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Pasang ImageMagick (ikon)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick
+
+      - name: Sediakan projek Capacitor
+        run: |
+          mkdir www
+          cp -r app/. www/
+          cp kongsi/*.js www/
+          npm init -y > /dev/null
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6 @capacitor/app@6 @capacitor/status-bar@6
+          cp node_modules/@capacitor/core/dist/capacitor.js www/
+          npx cap init "$NAMA" "$ID" --web-dir www
+          npx cap add android
+          npx cap sync android
+
+      - name: Bahagian Android
+        run: |
+          DIR=android/app/src/main/java/$(echo "$ID" | tr . /)
+          mkdir -p "$DIR"
+          for f in kongsi/android/*.java; do sed "s/__PKG__/$ID/g; s/__TAG__/$TAG/g" "$f" > "$DIR/$(basename "$f")"; done
+          MF=android/app/src/main/AndroidManifest.xml
+          sed -i 's/<application/<application android:requestLegacyExternalStorage="true"/' $MF
+          # data kerja tidak disalin ke Google Drive
+          sed -i 's/android:allowBackup="true"/android:allowBackup="false"/' $MF
+          grep -q 'android:allowBackup="false"' $MF
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />\n    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n</manifest>#' $MF
+          sed -i -E 's/minSdkVersion = [0-9]+/minSdkVersion = 24/' android/variables.gradle
+          grep -q 'cache-path' android/app/src/main/res/xml/file_paths.xml
+          cat $MF
+
+      - name: Letak ikon app
+        run: |
+          RES=android/app/src/main/res
+          rm -rf $RES/mipmap-anydpi-v26
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            d=${pair%%:*}; s=${pair##*:}
+            mkdir -p $RES/mipmap-$d
+            convert app/icon-512.png -resize ${s}x${s} $RES/mipmap-$d/ic_launcher.png
+            cp $RES/mipmap-$d/ic_launcher.png $RES/mipmap-$d/ic_launcher_round.png
+          done
+          # skrin mula: warna app sahaja
+          find $RES -name 'splash.png' | while read f; do convert "$f" -fill '#ff6a26' -colorize 100 "$f"; done
+
+      - name: Kunci tandatangan (dari GitHub Secrets sahaja)
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASS: ${{ secrets.SIGNING_PASS }}
+        run: |
+          G=android/app/build.gradle
+          if [ -n "$SIGNING_KEY" ] && [ -n "$SIGNING_PASS" ]; then
+            SIGNING_PASS=$(printf '%s' "$SIGNING_PASS" | tr -d ' \r\n'); export SIGNING_PASS
+            printf '%s' "$SIGNING_KEY" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/proagt.keystore"
+            keytool -list -keystore "$RUNNER_TEMP/proagt.keystore" -storepass:env SIGNING_PASS -alias proagt > /dev/null || { echo "::error::SIGNING_KEY atau SIGNING_PASS tidak betul. Salin semula kedua-duanya."; exit 1; }
+            cat >> $G <<'EOF'
+
+          android {
+              signingConfigs {
+                  proagt {
+                      storeFile file(System.getenv("RUNNER_TEMP") + "/proagt.keystore")
+                      storePassword System.getenv("SIGNING_PASS").trim()
+                      keyAlias "proagt"
+                      keyPassword System.getenv("SIGNING_PASS").trim()
+                  }
+              }
+              buildTypes { release { signingConfig signingConfigs.proagt } }
+          }
+          EOF
+            W=android/app/src/main/assets/public/telefon.js
+            sed -i "s/const VER=0;/const VER=$NO;/" $W
+            grep -q "const VER=$NO;" $W
+            echo "MODE=release" >> $GITHUB_ENV
+          else
+            cat >> $G <<'EOF'
+
+          android { buildTypes { debug { applicationIdSuffix ".ujian" } } }
+          EOF
+            echo "MODE=ujian" >> $GITHUB_ENV
+            echo "::warning::Secrets SIGNING_KEY dan SIGNING_PASS belum ada. Ini APK UJIAN sahaja."
+          fi
+          sed -i -E "s/versionCode [0-9]+/versionCode $NO/; s/versionName \"[^\"]*\"/versionName \"1.0.$NO\"/" $G
+
+      - name: Bina APK
+        env:
+          SIGNING_PASS: ${{ secrets.SIGNING_PASS }}
+        run: |
+          cd android
+          chmod +x gradlew
+          if [ "$MODE" = "release" ]; then
+            ./gradlew assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk "../$FAIL"
+          else
+            ./gradlew assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk "../$FAIL"
+          fi
+
+      - name: Muat naik APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ProAGT-${{ env.MODE }}
+          path: ${{ env.FAIL }}
+
+      - name: Terbitkan Release
+        if: env.MODE == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$TAG-v1.0.$NO" "$FAIL" --title "$NAMA 1.0.$NO" --notes "APK $NAMA untuk Android." --latest
+
+      # fail kecil yang app baca untuk tahu nombor versi terkini
+      - name: Catat versi terkini
+        if: env.MODE == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$NO" > "$TAG.txt"
+          gh release create versi --title "Nombor versi" --notes "Dibaca oleh app untuk auto update. Jangan padam." --latest=false || true
+          gh release upload versi "$TAG.txt" --clobber

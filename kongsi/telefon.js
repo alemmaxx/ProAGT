@@ -1,0 +1,22 @@
+/* Ciri telefon untuk ProAGT: kamera, kongsi fail, butang balik, auto update.
+   Data kerja tidak dihantar ke mana-mana. Internet hanya untuk semak versi app. */
+window.Telefon=(()=>{
+  const VER=0; // diisi masa bina APK sebenar; 0 = ujian
+  const Cap=window.Capacitor,asli=!!(Cap&&Cap.isNativePlatform&&Cap.isNativePlatform());
+  const plug=n=>asli?(Cap.Plugins&&Cap.Plugins[n])||Cap.registerPlugin(n):null;
+  const b64=b=>new Promise((r,x)=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]||'');f.onerror=x;f.readAsDataURL(b)});
+  // fail sementara sahaja, kemudian buka senarai kongsi telefon (WhatsApp dan lain-lain)
+  async function kongsi(nama,blob){
+    const F=plug('Filesystem'),K=1572864,path='kongsi/'+nama;
+    try{await F.rmdir({path:'kongsi',directory:'CACHE',recursive:true})}catch(e){}
+    for(let i=0;i===0||i<blob.size;i+=K){const data=await b64(blob.slice(i,i+K));if(i===0)await F.writeFile({path,data,directory:'CACHE',recursive:true});else await F.appendFile({path,data,directory:'CACHE'})}
+    const{uri}=await F.getUri({path,directory:'CACHE'});plug('Share').share({files:[uri],dialogTitle:'Kongsi'}).catch(()=>{});
+  }
+  async function kamera(){const r=await plug('Galeri').kamera();if(!r||!r.data)return null;const b=atob(r.data),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],{type:r.jenis})}
+  function mula({balik,lapang,sebelum}){
+    if(asli){try{const B=plug('StatusBar');B.setBackgroundColor({color:'#ff6a26'});B.setStyle({style:'LIGHT'})}catch(e){}
+      const X=plug('App');X.addListener('backButton',()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d)return d.close();if(!balik())X.minimizeApp()})}
+    return Kemaskini({tag:'app',fail:'ProAGT.apk',ver:VER,lapang,sebelum});
+  }
+  return{asli,kongsi,kamera,mula,versi:'ProAGT '+(VER?'1.0.'+VER:'ujian')};
+})();
