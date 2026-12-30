@@ -14,6 +14,8 @@ window.Telefon=(()=>{
   }
   async function kongsi(nama,blob){const uri=await sementara(nama,blob);(benar(12e4),plug('Share')).share({files:[uri],dialogTitle:_('Kongsi')}).catch(()=>{})}
   const teks=text=>(benar(12e4),plug('Share')).share({text,dialogTitle:_('Kongsi')}).catch(()=>{});
+  // simpan ke Download/ProAGT; kalau tak boleh, buka senarai kongsi. Pulangkan true jika disimpan
+  async function unduh(nama,blob){const uri=await sementara(nama,blob);try{await plug('BukaFail').simpan({nama});return true}catch(e){(benar(12e4),plug('Share')).share({files:[uri],dialogTitle:_('Kongsi')}).catch(()=>{});return false}}
   // buka PDF; kalau tiada app PDF, buka senarai kongsi
   async function bukaPdf(nama,blob){const uri=await sementara(nama,blob);benar(3e5);try{await plug('BukaFail').pdf({nama})}catch(e){(benar(12e4),plug('Share')).share({files:[uri],dialogTitle:_('Kongsi')}).catch(()=>{})}}
   async function kamera(){benar(6e5);const r=await plug('Galeri').kamera();if(!r||!r.data)return null;const b=atob(r.data),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],{type:r.jenis})}
@@ -24,6 +26,6 @@ window.Telefon=(()=>{
   }
   /* App lain yang dibuka oleh ProAGT sendiri (kamera, pilih fail, kongsi): tak dikira minimize. Batal bila skrin ditekan semula. */
   const benar=had=>T.izin={t:Date.now(),had};document.addEventListener('pointerdown',()=>T.izin=null,true);
-  const T={izin:null,benar,plug,asli,kongsi,teks,bukaPdf,kamera,mula,get versi(){return 'ProAGT '+(VER?'1.0.'+VER:_('ujian'))}};
+  const T={izin:null,benar,plug,asli,kongsi,unduh,teks,bukaPdf,kamera,mula,get versi(){return 'ProAGT '+(VER?'1.0.'+VER:_('ujian'))}};
   return T;
 })();
