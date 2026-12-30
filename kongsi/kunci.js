@@ -1,12 +1,14 @@
 /* Kunci app: kata laluan dan cap jari / muka. Kata laluan tidak disimpan, hanya cap semakannya (PBKDF2).
    Kunci({baca, tulis, buka}): baca() pulangkan rekod atau null, tulis(rekod) simpan, buka() dipanggil sekali selepas dibuka. */
 window.Kunci=(()=>{
-  const REHAT=60e3,B=Telefon.asli?Telefon.plug('CapJari'):null;
-  let R=null,O=null,D=null,sudah=false,tidur=0,bio=false,tanya=false;
+  const REHAT={terus:0,minit:60e3,tutup:Infinity},B=Telefon.asli?Telefon.plug('CapJari'):null;
+  let R=null,O=null,D=null,sudah=false,tidur=0,bio=false,tanya=false,pas=0;
+  const bila=()=>R&&R.bila in REHAT?R.bila:'terus';
+
   const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
   async function cap(pass,garam,n){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveBits']);
     return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(garam),iterations:n},k,256))}
-  async function baru(pass){const garam=hex(crypto.getRandomValues(new Uint8Array(16))),n=200000;R={garam,n,h:await cap(pass,garam,n),bio:R?R.bio:bio,salah:0,tunggu:0};await O.tulis(R)}
+  async function baru(pass){const garam=hex(crypto.getRandomValues(new Uint8Array(16))),n=200000;R={garam,n,h:await cap(pass,garam,n),bio:R?R.bio:bio,bila:bila(),salah:0,tunggu:0};await O.tulis(R)}
   // pulangkan '' jika betul, atau ayat untuk dipapar
   async function semak(pass){
     const t=R.tunggu-Date.now();if(t>0&&t<=9e5)return`${_('Cuba lagi dalam')} ${Math.ceil(t/1000)} ${_('saat')}`;
@@ -30,15 +32,19 @@ window.Kunci=(()=>{
   function kunci(diam){if(!R||(D&&D.open&&D.dataset.kunci))return;
     const d=skrin(`<form>${medan('k0','Kata laluan','current-password')}${lihat()}<button class="main">${_('Buka')}</button>${bio&&R.bio?`<button type="button" class="kj">${_('Cap jari / muka')}</button>`:''}</form>`,'App dikunci');d.dataset.kunci=1;ulang(d,()=>{delete d.dataset.kunci;kunci(true)});pasangLihat(d);
     d.querySelector('form').onsubmit=async e=>{e.preventDefault();const s=d.querySelector('.main'),i=d.querySelector('#k0');s.disabled=true;const m=await semak(i.value);s.disabled=false;if(!m)return lepas();i.value='';kata(m)};
-    const j=d.querySelector('.kj');if(j){const f=async()=>{if(await sah()&&D===d){R.salah=0;R.tunggu=0;O.tulis(R);lepas()}};j.onclick=f;if(diam!==true)f()}}
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)tidur=Date.now();else{const t=Date.now()-tidur;if(sudah&&tidur&&!Telefon.sibuk&&!tanya&&(t>REHAT||t<0))kunci()}});
+    const j=d.querySelector('.kj');if(j){const f=async()=>{if(await sah()&&D===d){R.salah=0;R.tunggu=0;O.tulis(R);lepas()}};j.onclick=f;d.cuba=f;if(diam!==true)f()}}
+  // keluar app: kunci terus. Balik ke app: minta cap jari
+  function luar(){if(!sudah||tidur)return;tidur=Date.now();const z=Telefon.izin;pas=z&&tidur-z.t<12e4?z.had:0;if(!pas&&bila()==='terus')kunci(true)}
+  function masuk(){if(!tidur)return;const t=Date.now()-tidur;tidur=0;Telefon.izin=null;if(D&&D.dataset.kunci){if(D.cuba)D.cuba();return}if(bila()!=='tutup'&&(t<0||t>Math.max(pas,REHAT[bila()])))kunci()}
+  document.addEventListener('visibilitychange',()=>document.hidden?luar():masuk());
+  if(Telefon.asli)Telefon.plug('App').addListener('appStateChange',e=>e.isActive?masuk():luar());
   return{
     async mula(o){O=o;R=await o.baca();if(B)try{bio=(await B.ada()).ok}catch(e){}R?kunci():cipta(false)},
     kunci,terkunci:()=>!!(D&&D.open),
     // tukar kata laluan: sahkan dulu dengan kata laluan lama atau cap jari
     async tukar(){if(bio&&R.bio&&await sah())return cipta(true);const lama=()=>{const d=skrin(`<form>${medan('k0','Kata laluan lama','current-password')}${lihat()}<button class="main">${_('Teruskan')}</button><button type="button" class="kx">${_('Batal')}</button></form>`,'Tukar kata laluan');ulang(d,lama);pasangLihat(d);
       d.querySelector('.kx').onclick=lepas;d.querySelector('form').onsubmit=async e=>{e.preventDefault();const i=d.querySelector('#k0'),m=await semak(i.value);if(!m)return cipta(true);i.value='';kata(m)}};lama()},
-    adaBio:()=>bio,guna:()=>!!(R&&R.bio),
+    bila,async tetapBila(v){R.bila=v;await O.tulis(R)},adaBio:()=>bio,guna:()=>!!(R&&R.bio),
     async tetapBio(on){if(on&&!await sah())return false;R.bio=on;await O.tulis(R);return true}
   };
 })();

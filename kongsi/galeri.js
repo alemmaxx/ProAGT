@@ -48,7 +48,7 @@ window.Galeri=(()=>{
       const io=new IntersectionObserver(E=>{for(const e of E)if(e.isIntersecting){io.unobserve(e.target);const t=e.target;if(t.dataset.lagi){lagi();continue}
         P.kecil({id:t.dataset.k}).then(r=>{const i=new Image();i.alt='';i.src='data:image/jpeg;base64,'+r.data;t.append(i)}).catch(()=>{})}},{root:isi,rootMargin:'500px'});
       const siapkan=async f=>{tunggu.hidden=false;try{hasil=await f()}catch(e){hasil=[];tunggu.textContent=_('Gambar tak dapat dibuka');await new Promise(r=>setTimeout(r,1300));tunggu.textContent=_('Sekejap...');tunggu.hidden=true;return}if(hasil.length)d.close();else tunggu.hidden=true};
-      const ambil=()=>siapkan(async()=>{const r=await P.kamera();return r&&r.data?[await fail(r,0)]:[]});
+      const ambil=()=>siapkan(async()=>{Telefon.benar(6e5);const r=await P.kamera();return r&&r.data?[await fail(r,0)]:[]});
       const penuh=I=>siapkan(async()=>{const o=[];for(const i of I)o.push(await fail(await P.penuh({id:i}),o.length));return o});
       const nombor=()=>{for(const b of isi.querySelectorAll('.g [data-k]')){const i=T.indexOf(b.dataset.k);b.classList.toggle('on',i>=0);b.dataset.n=i+1}kaki.hidden=!T.length;ok.textContent=_('Guna')+' '+T.length+' '+_('gambar')};
       async function lagi(){if(muat||habis)return;muat=true;const v=++ke,al=kini;let r;try{r=(await P.senarai({album:al,dari:L.length,had:120})).id||[]}catch(e){r=[]}muat=false;if(v!==ke||mode!=='g')return;
