@@ -35,8 +35,8 @@ public class CapJariPlugin extends Plugin {
                     public void onAuthenticationError(int kod, @NonNull CharSequence s) { jawab(call, false); }
                 });
                 p.authenticate(new BiometricPrompt.PromptInfo.Builder()
-                    .setTitle("Buka ProAGT")
-                    .setNegativeButtonText("Guna kata laluan")
+                    .setTitle(call.getString("tajuk", "Buka ProAGT"))
+                    .setNegativeButtonText(call.getString("kata", "Guna kata laluan"))
                     .setAllowedAuthenticators(JENIS)
                     .setConfirmationRequired(false)
                     .build());

@@ -6,7 +6,7 @@ window.Kemaskini=o=>{
   const get=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},set=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
   const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
   const s=el('style');s.textContent=`#up{border:0;border-radius:22px;padding:22px;margin:auto;width:min(420px,calc(100vw - 32px));background:#fff;color:#16181b;font-family:inherit;font-size:17px;line-height:1.4;box-shadow:0 20px 60px #0006}#up::backdrop{background:#000A}#up h4{margin:0 0 6px;font-size:23px;line-height:1.15;color:inherit}#up p{margin:0 0 18px}#up .r{display:flex;gap:10px}#up button{flex:1;min-height:52px;border:0;border-radius:14px;font:inherit;font-weight:700;background:#e9e7e2;color:#16181b;cursor:pointer;margin:0}#up button.u{flex:1.5;background:#16181b;color:#fff}#up .upb{height:14px;border-radius:9px;background:#e9e7e2;overflow:hidden;margin:4px 0 8px}#up .upb i{display:block;height:100%;width:0;background:#16181b;border-radius:9px;transition:width .2s}`;document.head.append(s);
-  function kotak(tajuk,ayat,butang,bar){if(!D){D=el('dialog');D.id='up';D.addEventListener('close',()=>{D.remove();D=null});document.body.append(D)}D.replaceChildren(el('h4',tajuk));if(bar){const b=el('div');b.className='upb';b.append(el('i'));D.append(b)}D.append(el('p',ayat));if(butang){const r=el('div');r.className='r';for(const[t,f,u]of butang){const b=el('button',t);b.type='button';if(u)b.className='u';b.onclick=f;r.append(b)}D.append(r)}if(!D.open)D.showModal()}
+  function kotak(tajuk,ayat,butang,bar){if(!D){D=el('dialog');D.id='up';D.addEventListener('close',()=>{D.remove();D=null});document.body.append(D)}D.replaceChildren(el('h4',_(tajuk)));if(bar){const b=el('div');b.className='upb';b.append(el('i'));D.append(b)}D.append(el('p',_(ayat)));if(butang){const r=el('div');r.className='r';for(const[t,f,u]of butang){const b=el('button',_(t));b.type='button';if(u)b.className='u';b.onclick=f;r.append(b)}D.append(r)}if(!D.open)D.showModal()}
   const tutup=()=>D&&D.close();
   const nanti=()=>{set(K,Date.now()+216e5);set(T,0);tutup()};
   let jalan=false;
@@ -27,14 +27,14 @@ window.Kemaskini=o=>{
   }
   const lapang=()=>!D&&!document.hidden&&(!o.lapang||o.lapang());
   async function semak(manual,mesej){
-    const say=m=>mesej?mesej(m):kotak(m,'',[['OK',tutup,1]]);
+    const say=m=>mesej?mesej(_(m)):kotak(m,'',[['OK',tutup,1]]);
     if(!o.ver||!P){if(manual)say('Versi ujian, tiada auto update');return}
     if(jalan||(!manual&&(Date.now()-last<18e5||Date.now()<get(K)||!lapang())))return;
     try{const v=await terkini();last=Date.now();gagal=0;
       if(v<=o.ver){set(T,0);if(manual)say('App dah versi terkini');return}
       if(!manual&&!lapang()){last=0;return}
       if(Date.now()-get(T)<9e5&&(await P.boleh()).ok)return pasang(v); // baru balik dari tetapan
-      kotak('Versi baru dah ada',`1.0.${o.ver} → 1.0.${v}. Data tak hilang.`,[['Nanti',nanti],['Update sekarang',()=>pasang(v),1]]);
+      kotak('Versi baru dah ada',`1.0.${o.ver} → 1.0.${v}. ${_('Data tak hilang.')}`,[['Nanti',nanti],['Update sekarang',()=>pasang(v),1]]);
     }catch(e){last=Date.now()-18e5+(++gagal<9?14e3:3e5);if(manual)say('Tak dapat semak. Pastikan ada internet')}
   }
   if(P){setTimeout(semak,2500);setInterval(()=>semak(),15e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(semak,1500)})}

@@ -9,34 +9,35 @@ window.Kunci=(()=>{
   async function baru(pass){const garam=hex(crypto.getRandomValues(new Uint8Array(16))),n=200000;R={garam,n,h:await cap(pass,garam,n),bio:R?R.bio:bio,salah:0,tunggu:0};await O.tulis(R)}
   // pulangkan '' jika betul, atau ayat untuk dipapar
   async function semak(pass){
-    const t=R.tunggu-Date.now();if(t>0&&t<=9e5)return`Cuba lagi dalam ${Math.ceil(t/1000)} saat`;
+    const t=R.tunggu-Date.now();if(t>0&&t<=9e5)return`${_('Cuba lagi dalam')} ${Math.ceil(t/1000)} ${_('saat')}`;
     if(await cap(pass,R.garam,R.n)===R.h){R.salah=0;R.tunggu=0;await O.tulis(R);return''}
     R.salah++;if(R.salah>=5)R.tunggu=Date.now()+Math.min(9e5,3e4*2**(R.salah-5));await O.tulis(R);
-    return R.salah>=5?`Salah. Cuba lagi dalam ${Math.ceil((R.tunggu-Date.now())/1000)} saat`:'Kata laluan salah'}
-  const sah=async()=>{if(!B||tanya)return false;tanya=true;try{return (await B.sah()).ok}catch(e){return false}finally{tanya=false}};
-  function skrin(isi,tajuk){if(D)D.remove();D=document.createElement('dialog');D.id='kunci';D.setAttribute('aria-label',tajuk);D.innerHTML=`<div class="kp"><h1>ProAGT</h1><p>${tajuk}</p>${isi}<p class="ks" role="alert"></p></div>`;
+    return R.salah>=5?`${_('Salah.')} ${_('Cuba lagi dalam')} ${Math.ceil((R.tunggu-Date.now())/1000)} ${_('saat')}`:_('Kata laluan salah')}
+  const sah=async()=>{if(!B||tanya)return false;tanya=true;try{return (await B.sah({tajuk:_('Buka ProAGT'),kata:_('Guna kata laluan')})).ok}catch(e){return false}finally{tanya=false}};
+  function skrin(isi,tajuk){if(D)D.remove();D=document.createElement('dialog');D.id='kunci';D.setAttribute('aria-label',_(tajuk));D.innerHTML=`<div class="kp"><div class="kh"><h1>ProAGT</h1>${Bahasa.butang()}</div><p>${_(tajuk)}</p>${isi}<p class="ks" role="alert"></p></div>`;
     D.addEventListener('cancel',e=>e.preventDefault());document.body.append(D);D.showModal();return D}
-  const medan=(id,n,ac)=>`<label>${n}<input id="${id}" type="password" autocomplete="${ac}" autocapitalize="off"></label>`;
+  const medan=(id,n,ac)=>`<label>${_(n)}<input id="${id}" type="password" autocomplete="${ac}" autocapitalize="off"></label>`;
   const kata=s=>{if(D)D.querySelector('.ks').textContent=s};
-  function lepas(){if(D){D.close();D.remove();D=null}if(!sudah){sudah=true;O.buka()}}
-  const lihat='<label class="chk"><input type="checkbox" class="lihat">Tunjuk kata laluan</label>';
+  function lepas(){if(D){D.close();D.remove();D=null}if(!sudah){sudah=true}O.buka()}
+  const lihat=()=>`<label class="chk"><input type="checkbox" class="lihat">${_('Tunjuk kata laluan')}</label>`;
   const pasangLihat=d=>d.querySelector('.lihat').onchange=e=>d.querySelectorAll('input:not([type=checkbox])').forEach(i=>i.type=e.target.checked?'text':'password');
   // batal: hanya bila tukar kata laluan
-  function cipta(batal){const d=skrin(`<form>${medan('k1','Kata laluan baru','new-password')}${medan('k2','Taip sekali lagi','new-password')}${lihat}${bio&&!R?'<label class="chk"><input type="checkbox" id="kb" checked>Guna cap jari / muka</label>':''}<button class="main">Simpan</button>${batal?'<button type="button" class="kx">Batal</button>':''}</form>`,batal?'Tukar kata laluan':'Buat kata laluan');
-    pasangLihat(d);if(batal)d.querySelector('.kx').onclick=lepas;
-    d.querySelector('form').onsubmit=async e=>{e.preventDefault();const a=d.querySelector('#k1').value,b=d.querySelector('#k2').value;if(a.length<6)return kata('Sekurang-kurangnya 6 huruf atau nombor');if(a!==b)return kata('Kata laluan tak sama');
-      const g=d.querySelector('#kb');if(g)bio=g.checked;const s=d.querySelector('.main');s.disabled=true;try{await baru(a);lepas()}catch(x){s.disabled=false;kata('Tak dapat disimpan')}}}
-  function kunci(){if(!R||(D&&D.open&&D.dataset.kunci))return;
-    const d=skrin(`<form>${medan('k0','Kata laluan','current-password')}${lihat}<button class="main">Buka</button>${bio&&R.bio?'<button type="button" class="kj">Cap jari / muka</button>':''}</form>`,'App dikunci');d.dataset.kunci=1;pasangLihat(d);
+  function cipta(batal){const d=skrin(`<form>${medan('k1','Kata laluan baru','new-password')}${medan('k2','Taip sekali lagi','new-password')}${lihat()}${bio&&!R?`<label class="chk"><input type="checkbox" id="kb" checked>${_('Guna cap jari / muka')}</label>`:''}<button class="main">${_('Simpan')}</button>${batal?`<button type="button" class="kx">${_('Batal')}</button>`:''}</form>`,batal?'Tukar kata laluan':'Buat kata laluan');
+    ulang(d,()=>cipta(batal));pasangLihat(d);if(batal)d.querySelector('.kx').onclick=lepas;
+    d.querySelector('form').onsubmit=async e=>{e.preventDefault();const a=d.querySelector('#k1').value,b=d.querySelector('#k2').value;if(a.length<6)return kata(_('Sekurang-kurangnya 6 huruf atau nombor'));if(a!==b)return kata(_('Kata laluan tak sama'));
+      const g=d.querySelector('#kb');if(g)bio=g.checked;const s=d.querySelector('.main');s.disabled=true;try{await baru(a);lepas()}catch(x){s.disabled=false;kata(_('Tak dapat disimpan'))}}}
+  const ulang=(d,f)=>d.querySelector('.bhs').onclick=()=>{Bahasa.tukar();f()};
+  function kunci(diam){if(!R||(D&&D.open&&D.dataset.kunci))return;
+    const d=skrin(`<form>${medan('k0','Kata laluan','current-password')}${lihat()}<button class="main">${_('Buka')}</button>${bio&&R.bio?`<button type="button" class="kj">${_('Cap jari / muka')}</button>`:''}</form>`,'App dikunci');d.dataset.kunci=1;ulang(d,()=>{delete d.dataset.kunci;kunci(true)});pasangLihat(d);
     d.querySelector('form').onsubmit=async e=>{e.preventDefault();const s=d.querySelector('.main'),i=d.querySelector('#k0');s.disabled=true;const m=await semak(i.value);s.disabled=false;if(!m)return lepas();i.value='';kata(m)};
-    const j=d.querySelector('.kj');if(j){const f=async()=>{if(await sah()&&D===d){R.salah=0;R.tunggu=0;O.tulis(R);lepas()}};j.onclick=f;f()}}
+    const j=d.querySelector('.kj');if(j){const f=async()=>{if(await sah()&&D===d){R.salah=0;R.tunggu=0;O.tulis(R);lepas()}};j.onclick=f;if(diam!==true)f()}}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)tidur=Date.now();else{const t=Date.now()-tidur;if(sudah&&tidur&&!Telefon.sibuk&&!tanya&&(t>REHAT||t<0))kunci()}});
   return{
     async mula(o){O=o;R=await o.baca();if(B)try{bio=(await B.ada()).ok}catch(e){}R?kunci():cipta(false)},
     kunci,terkunci:()=>!!(D&&D.open),
     // tukar kata laluan: sahkan dulu dengan kata laluan lama atau cap jari
-    async tukar(){if(bio&&R.bio&&await sah())return cipta(true);const d=skrin(`<form>${medan('k0','Kata laluan lama','current-password')}${lihat}<button class="main">Teruskan</button><button type="button" class="kx">Batal</button></form>`,'Tukar kata laluan');pasangLihat(d);
-      d.querySelector('.kx').onclick=lepas;d.querySelector('form').onsubmit=async e=>{e.preventDefault();const i=d.querySelector('#k0'),m=await semak(i.value);if(!m)return cipta(true);i.value='';kata(m)}},
+    async tukar(){if(bio&&R.bio&&await sah())return cipta(true);const lama=()=>{const d=skrin(`<form>${medan('k0','Kata laluan lama','current-password')}${lihat()}<button class="main">${_('Teruskan')}</button><button type="button" class="kx">${_('Batal')}</button></form>`,'Tukar kata laluan');ulang(d,lama);pasangLihat(d);
+      d.querySelector('.kx').onclick=lepas;d.querySelector('form').onsubmit=async e=>{e.preventDefault();const i=d.querySelector('#k0'),m=await semak(i.value);if(!m)return cipta(true);i.value='';kata(m)}};lama()},
     adaBio:()=>bio,guna:()=>!!(R&&R.bio),
     async tetapBio(on){if(on&&!await sah())return false;R.bio=on;await O.tulis(R);return true}
   };
